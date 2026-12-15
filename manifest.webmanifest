@@ -1,7 +1,7 @@
 {
-  "name": "Bee English 180 — B1-C2 + TOEIC Photo & Voice Simulation",
+  "name": "Bee English 180 — Private Profiles with PIN Recovery",
   "short_name": "Bee English",
-  "description": "แอปฝึกภาษาอังกฤษ B1-C2 พร้อม TOEIC Simulation จับเวลา ภาพ Part 1 และเสียงชายหญิงหลายสำเนียง",
+  "description": "แอปฝึกภาษาอังกฤษ B1-C2 พร้อม TOEIC Simulation โปรไฟล์ส่วนตัว กู้คืน PIN และเริ่มแผนการเรียนใหม่ได้",
   "lang": "th",
   "start_url": "./index.html",
   "scope": "./",

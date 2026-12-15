@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Bee English 180" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <title>Bee English 180 | B1–C2 + TOEIC Simulation</title>
+  <title>Bee English 180 | PIN Recovery & Private Profiles B1–C2 + TOEIC Simulation</title>
   <style>
     :root {
       --bg: #f6f7ff;
@@ -158,7 +158,7 @@
     .feedback.bad { color: var(--danger); }
     .control-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .record-status { color: var(--muted); font-size: 13px; }
-    textarea, input[type="text"], input[type="number"], select {
+    textarea, input[type="text"], input[type="number"], input[type="password"], select {
       width: 100%; border: 1px solid #dfe1ef; border-radius: 13px; padding: 12px 13px; background: white; color: var(--ink); outline: none;
     }
     textarea:focus, input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(91,75,219,.11); }
@@ -194,6 +194,67 @@
     .setting-row:last-child { border-bottom: 0; }
     .setting-row p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
     .bottom-nav { display: none; }
+    .profile-switch {
+      display: flex; align-items: center; gap: 9px; min-width: 156px; max-width: 230px;
+      border: 1px solid var(--line); border-radius: 16px; padding: 6px 10px 6px 7px;
+      background: var(--card); color: var(--ink); box-shadow: 0 8px 20px rgba(52,44,130,.06); text-align: left;
+    }
+    .profile-switch:hover { border-color: #cfc8ff; transform: translateY(-1px); }
+    .profile-avatar {
+      width: 34px; height: 34px; flex: 0 0 34px; border-radius: 12px; display: grid; place-items: center;
+      color: white; font-weight: 950; background: linear-gradient(135deg, var(--primary), #9a80ff);
+    }
+    .profile-avatar.large { width: 48px; height: 48px; flex-basis: 48px; border-radius: 15px; font-size: 19px; }
+    .profile-switch-copy { min-width: 0; flex: 1; }
+    .profile-switch-copy small { display: block; color: var(--muted); font-size: 10px; line-height: 1.2; }
+    .profile-switch-copy strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+    .profile-chevron { color: var(--muted); font-size: 12px; }
+    .profile-modal {
+      z-index: 140;
+      background: radial-gradient(circle at top left, #ece9ff 0, #f7f8ff 44%, #eef4ff 100%);
+    }
+    .profile-modal-card { width: min(860px, 100%); max-height: 92vh; }
+    .profile-modal-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+    .profile-modal-head h3 { margin: 0 0 5px; }
+    .profile-modal-head p { margin: 0; color: var(--muted); line-height: 1.55; }
+    .profile-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 12px; margin: 18px 0; }
+    .profile-empty { border: 1px dashed #cfd2e8; border-radius: 18px; padding: 22px; text-align: center; color: var(--muted); grid-column: 1 / -1; }
+    .profile-card { border: 1px solid var(--line); border-radius: 18px; padding: 15px; background: #fafaff; transition: .18s ease; }
+    .profile-card:hover { border-color: #cfc8ff; box-shadow: 0 10px 24px rgba(52,44,130,.09); }
+    .profile-card.active { border: 2px solid var(--primary); background: linear-gradient(145deg, #fff, #f4f1ff); }
+    .profile-card-head { display: flex; align-items: center; gap: 11px; }
+    .profile-card-title { min-width: 0; flex: 1; }
+    .profile-card-title strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
+    .profile-card-title span { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .profile-lock-line { display: flex; align-items: center; gap: 7px; margin: 13px 0; padding: 9px 10px; border-radius: 12px; background: #f1efff; color: #4f43b4; font-size: 11px; font-weight: 850; }
+    .profile-lock-line.needs-pin { background: #fff6df; color: #855b00; }
+    .profile-actions { display: flex; gap: 7px; }
+    .profile-actions .btn { flex: 1; padding: 9px 10px; font-size: 12px; }
+    .profile-create-box { border: 1px solid var(--line); border-radius: 19px; padding: 16px; background: linear-gradient(135deg, #ffffff, #f8f6ff); }
+    .profile-create-box h4 { margin: 0 0 4px; }
+    .profile-create-box > p { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+    .profile-create-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 9px; align-items: start; }
+    .profile-create-grid .profile-create-action, .profile-create-grid .wide { grid-column: 1 / -1; }
+    .pin-input { letter-spacing: .28em; font-variant-numeric: tabular-nums; font-weight: 900; }
+    .pin-input::placeholder { letter-spacing: normal; font-weight: 650; }
+    .profile-feedback { min-height: 20px; margin-top: 7px; color: var(--danger); font-size: 12px; font-weight: 750; }
+    .profile-storage-note { margin-top: 14px; border-radius: 14px; padding: 11px 13px; background: #fff8e8; color: #72520e; font-size: 11px; line-height: 1.55; }
+    .profile-auth-box { margin: 18px 0; border: 1px solid #d8d4ff; border-radius: 20px; padding: 18px; background: linear-gradient(145deg, #fff, #f7f5ff); box-shadow: 0 16px 40px rgba(64,51,145,.10); }
+    .profile-auth-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .profile-auth-head h4 { margin: 0 0 3px; font-size: 19px; }
+    .profile-auth-head p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .profile-auth-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .profile-auth-grid label { display: grid; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 800; }
+    .profile-auth-grid .wide { grid-column: 1 / -1; }
+    .profile-auth-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .profile-auth-actions .forgot-pin-btn { margin-right: auto; color: var(--primary); }
+    .recovery-question-display { grid-column: 1 / -1; border: 1px solid #d8d4ff; border-radius: 14px; padding: 11px 12px; background: #fff; }
+    .recovery-question-display span { display: block; color: var(--muted); font-size: 10px; font-weight: 800; margin-bottom: 4px; }
+    .recovery-question-display strong { display: block; color: var(--ink); font-size: 13px; line-height: 1.45; }
+    .reset-warning { grid-column: 1 / -1; border-radius: 14px; padding: 10px 12px; background: #fff3f2; color: #8a332d; font-size: 11px; font-weight: 750; line-height: 1.5; }
+    .profile-security-note { margin-top: 9px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    body.profile-modal-open { overflow: hidden; }
+    body.profile-locked .app, body.profile-locked .bottom-nav { visibility: hidden; pointer-events: none; }
     .toast {
       position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 18px); opacity: 0;
       background: #1f2442; color: white; border-radius: 999px; padding: 10px 16px; z-index: 100; transition: .2s ease; pointer-events: none; font-weight: 750;
@@ -327,7 +388,10 @@
     }
     @media (max-width: 640px) {
       .app { padding: 10px 12px 94px; }
-      .topbar { position: static; }
+      .topbar { position: static; align-items: flex-start; flex-wrap: wrap; }
+      .brand { width: 100%; }
+      .top-stats { width: 100%; justify-content: flex-start; }
+      .profile-switch { flex: 1; min-width: 170px; max-width: none; }
       .brand h1 { font-size: 17px; }
       .brand small { font-size: 11px; }
       .top-stats .pill:nth-child(3) { display: none; }
@@ -354,6 +418,10 @@
       .history-item { grid-template-columns: 1fr auto; }
       .history-item .history-meta { display: none; }
       .setting-row { grid-template-columns: 1fr; }
+      .profile-modal-card { padding: 18px; }
+      .profile-list { grid-template-columns: 1fr; }
+      .profile-create-grid, .profile-auth-grid { grid-template-columns: 1fr; }
+      .profile-create-grid .profile-create-action { grid-column: auto; }
       .bottom-nav {
         display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
         background: rgba(255,255,255,.96); border-top: 1px solid var(--line); backdrop-filter: blur(12px); padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
@@ -372,10 +440,15 @@
       <div class="logo">B</div>
       <div>
         <h1>Bee English 180</h1>
-        <small>พูดอังกฤษให้คล่องขึ้นใน 6 เดือน • B1–C2 + TOEIC Simulation</small>
+        <small>พูดอังกฤษให้คล่องขึ้นใน 6 เดือน • B1–C2 + TOEIC Simulation • PIN Recovery Profiles</small>
       </div>
     </div>
     <div class="top-stats">
+      <button class="profile-switch" type="button" onclick="lockAndOpenProfiles()" aria-label="ล็อกและเปลี่ยนผู้เรียน">
+        <span class="profile-avatar" id="profileInitialTop">B</span>
+        <span class="profile-switch-copy"><small>ล็อก / เปลี่ยนผู้เรียน</small><strong id="profileNameTop">Bee</strong></span>
+        <span class="profile-chevron">▼</span>
+      </button>
       <div class="pill">🔥 <span id="streakTop">0</span> วัน</div>
       <div class="pill">⭐ <span id="xpTop">0</span> XP</div>
       <div class="pill">ระดับ <span id="levelTop">B1</span></div>
@@ -384,7 +457,7 @@
 
   <section class="hero">
     <div class="card hero-main">
-      <div class="eyebrow">180-Day English Transformation</div>
+      <div class="eyebrow">180-Day English Transformation • <span id="welcomeName">ผู้เรียน</span></div>
       <h2>ฝึกทุกวันให้ “พูดได้จริง” ไม่ใช่แค่จำคำศัพท์</h2>
       <p>เลือกเส้นทาง B1, B2, C1 หรือ C2 ได้ตามเป้าหมาย ฝึกวันละ 45–60 นาทีครบฟัง พูด อ่าน เขียน พร้อมเกม แบบทดสอบ และ TOEIC Simulation ที่จับเวลาเหมือนสนามสอบ</p>
       <div class="cta-row">
@@ -763,8 +836,20 @@
       <div class="section-title"><div><h3>ตั้งค่าแผนการเรียน</h3><p>ปรับเป้าหมายให้เข้ากับเวลาว่างและคะแนน TOEIC ที่ต้องการ</p></div></div>
       <div class="card settings-card">
         <div class="setting-row">
-          <div><strong>ชื่อผู้เรียน</strong><p>ใช้แสดงข้อความให้กำลังใจในแอป</p></div>
-          <input type="text" id="learnerName" value="Bee" />
+          <div><strong>ชื่อโปรไฟล์ผู้เรียน</strong><p>ชื่อนี้ใช้ระบุคะแนนและประวัติของผู้เรียนคนนี้โดยเฉพาะ</p></div>
+          <input type="text" id="learnerName" value="Bee" maxlength="30" />
+        </div>
+        <div class="setting-row">
+          <div><strong>ล็อกและเปลี่ยนผู้เรียน</strong><p>ออกจากโปรไฟล์นี้ก่อนเปิดหน้าเลือกชื่อ เพื่อไม่ให้ผู้เรียนคนถัดไปเห็น Progress ของคุณ</p></div>
+          <button class="btn btn-secondary" type="button" onclick="lockAndOpenProfiles()">🔒 ล็อก / เปลี่ยนผู้เรียน</button>
+        </div>
+        <div class="setting-row">
+          <div><strong>เปลี่ยน PIN</strong><p>ยืนยัน PIN ปัจจุบันก่อนตั้ง PIN ใหม่ 4–6 หลัก</p></div>
+          <button class="btn btn-secondary" type="button" onclick="openPinAction('change')">เปลี่ยน PIN</button>
+        </div>
+        <div class="setting-row">
+          <div><strong>คำถามกู้คืน PIN</strong><p id="recoveryStatus">ตั้งคำถามและคำตอบลับไว้สำหรับสร้าง PIN ใหม่เมื่อจำ PIN ไม่ได้</p></div>
+          <button class="btn btn-secondary" type="button" onclick="openPinAction('recoverySetup')">ตั้งค่า / เปลี่ยนคำถาม</button>
         </div>
         <div class="setting-row">
           <div><strong>เวลาฝึกต่อวัน</strong><p>แนะนำ 45–60 นาที เพื่อเห็นผลใน 6 เดือน</p></div>
@@ -788,7 +873,8 @@
         </div>
         <div class="control-row" style="margin-top:16px">
           <button class="btn btn-primary" onclick="saveSettings()">บันทึกการตั้งค่า</button>
-          <button class="btn btn-danger" onclick="resetApp()">ล้างข้อมูลทั้งหมด</button>
+          <button class="btn btn-danger" type="button" onclick="openPinAction('resetLearning')">รีเซ็ตการเรียนและเริ่มใหม่</button>
+          <button class="btn btn-ghost" style="color:var(--danger)" onclick="openPinAction('delete')">ลบโปรไฟล์นี้</button>
         </div>
       </div>
     </section>
@@ -812,6 +898,102 @@
       <button class="btn btn-ghost" onclick="closeModal('planModal')">✕</button>
     </div>
     <div id="fullPlan"></div>
+  </div>
+</div>
+
+<div class="modal profile-modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+  <div class="modal-card profile-modal-card">
+    <div class="profile-modal-head">
+      <div>
+        <h3 id="profileModalTitle">เข้าสู่โปรไฟล์ผู้เรียน</h3>
+        <p id="profileModalSubtitle">เลือกชื่อของคุณแล้วกรอก PIN คะแนนและ Progress ของแต่ละคนจะไม่แสดงในหน้านี้</p>
+      </div>
+      <button class="btn btn-ghost" id="profileCloseBtn" type="button" onclick="closeProfileModal()">✕</button>
+    </div>
+
+    <div class="profile-list" id="profileList"></div>
+
+    <div class="profile-auth-box hidden" id="profileAuthBox">
+      <div class="profile-auth-head">
+        <span class="profile-avatar large" id="profileAuthAvatar">U</span>
+        <div><h4 id="profileAuthTitle">เข้าสู่โปรไฟล์</h4><p id="profileAuthDescription">กรอก PIN เพื่อเปิดข้อมูลของคุณ</p></div>
+      </div>
+      <div class="profile-auth-grid">
+        <label id="authCurrentPinWrap">PIN ปัจจุบัน
+          <input class="pin-input" type="password" id="authCurrentPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="••••" />
+        </label>
+        <label id="authNewPinWrap" class="hidden">PIN ใหม่ 4–6 หลัก
+          <input class="pin-input" type="password" id="authNewPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" placeholder="••••" />
+        </label>
+        <label id="authConfirmPinWrap" class="hidden">ยืนยัน PIN ใหม่
+          <input class="pin-input" type="password" id="authConfirmPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" placeholder="••••" />
+        </label>
+        <label id="authRecoveryQuestionWrap" class="hidden wide">คำถามกู้คืน PIN
+          <select id="authRecoveryQuestion" onchange="toggleAuthCustomRecoveryQuestion()">
+            <option value="">เลือกคำถามกู้คืน</option>
+            <option value="ชื่อสัตว์เลี้ยงตัวแรกของคุณคืออะไร?">ชื่อสัตว์เลี้ยงตัวแรกของคุณคืออะไร?</option>
+            <option value="ชื่อเล่นวัยเด็กของคุณคืออะไร?">ชื่อเล่นวัยเด็กของคุณคืออะไร?</option>
+            <option value="คุณเกิดที่จังหวัดหรือเมืองใด?">คุณเกิดที่จังหวัดหรือเมืองใด?</option>
+            <option value="ชื่อครูคนแรกที่คุณจำได้คืออะไร?">ชื่อครูคนแรกที่คุณจำได้คืออะไร?</option>
+            <option value="คำลับที่มีเพียงคุณจำได้คืออะไร?">คำลับที่มีเพียงคุณจำได้คืออะไร?</option>
+            <option value="__custom__">ตั้งคำถามของฉันเอง</option>
+          </select>
+        </label>
+        <label id="authRecoveryCustomQuestionWrap" class="hidden wide">คำถามของคุณ
+          <input type="text" id="authRecoveryCustomQuestion" maxlength="100" autocomplete="off" placeholder="พิมพ์คำถามที่คุณจำได้" />
+        </label>
+        <div class="recovery-question-display hidden" id="authRecoveryQuestionDisplayWrap">
+          <span>คำถามกู้คืน</span><strong id="authRecoveryQuestionDisplay">—</strong>
+        </div>
+        <label id="authRecoveryAnswerWrap" class="hidden wide">คำตอบลับ
+          <input type="password" id="authRecoveryAnswer" maxlength="80" autocomplete="off" placeholder="คำตอบจะไม่แสดงและไม่บันทึกเป็นข้อความตรง ๆ" />
+        </label>
+        <label id="authResetLevelWrap" class="hidden">เริ่มใหม่ที่ระดับ
+          <select id="authResetLevel"><option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option><option value="C2">C2</option></select>
+        </label>
+        <label id="authResetConfirmWrap" class="hidden wide">พิมพ์คำว่า RESET เพื่อยืนยัน
+          <input type="text" id="authResetConfirm" maxlength="10" autocomplete="off" placeholder="RESET" />
+        </label>
+        <div class="reset-warning hidden" id="authResetWarning">การเริ่มใหม่จะลบ XP, Streak, คะแนนแบบทดสอบ, TOEIC และประวัติทั้งหมดของโปรไฟล์นี้ แต่จะเก็บชื่อ PIN และคำถามกู้คืนไว้</div>
+      </div>
+      <div class="profile-feedback" id="profileAuthFeedback"></div>
+      <div class="profile-auth-actions">
+        <button class="btn btn-ghost forgot-pin-btn hidden" id="profileForgotPinBtn" type="button" onclick="beginForgotPin()">ลืม PIN?</button>
+        <button class="btn btn-ghost" type="button" onclick="hideProfileAuth()">ย้อนกลับ</button>
+        <button class="btn btn-primary" id="profileAuthSubmit" type="button" onclick="submitProfileAuth()">เข้าสู่ระบบ</button>
+      </div>
+      <div class="profile-security-note">PIN และคำตอบกู้คืนบันทึกเป็นค่า Hash พร้อม Salt ใน Browser ไม่ได้บันทึกเป็นข้อความตรง ๆ การกู้คืนทำได้เฉพาะอุปกรณ์และ Browser ที่มีโปรไฟล์นี้</div>
+    </div>
+
+    <div class="profile-create-box" id="profileCreateBox">
+      <h4>สร้างโปรไฟล์ผู้เรียนใหม่</h4>
+      <p>ผู้เรียนกรอกชื่อ เลือกระดับ กำหนด PIN และตั้งคำถามกู้คืนของตนเอง ระบบจะแยกคะแนนและประวัติออกจากคนอื่น</p>
+      <div class="profile-create-grid">
+        <input type="text" id="newProfileName" maxlength="30" autocomplete="off" placeholder="ชื่อผู้เรียน เช่น Bee หรือ May" />
+        <select id="newProfileLevel">
+          <option value="B1">เริ่มที่ B1</option>
+          <option value="B2">เริ่มที่ B2</option>
+          <option value="C1">เริ่มที่ C1</option>
+          <option value="C2">เริ่มที่ C2</option>
+        </select>
+        <input class="pin-input" type="password" id="newProfilePin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" placeholder="กำหนด PIN 4–6 หลัก" />
+        <input class="pin-input" type="password" id="newProfilePinConfirm" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" placeholder="ยืนยัน PIN อีกครั้ง" />
+        <select class="wide" id="newRecoveryQuestion" onchange="toggleNewCustomRecoveryQuestion()">
+          <option value="">เลือกคำถามกู้คืน PIN</option>
+          <option value="ชื่อสัตว์เลี้ยงตัวแรกของคุณคืออะไร?">ชื่อสัตว์เลี้ยงตัวแรกของคุณคืออะไร?</option>
+          <option value="ชื่อเล่นวัยเด็กของคุณคืออะไร?">ชื่อเล่นวัยเด็กของคุณคืออะไร?</option>
+          <option value="คุณเกิดที่จังหวัดหรือเมืองใด?">คุณเกิดที่จังหวัดหรือเมืองใด?</option>
+          <option value="ชื่อครูคนแรกที่คุณจำได้คืออะไร?">ชื่อครูคนแรกที่คุณจำได้คืออะไร?</option>
+          <option value="คำลับที่มีเพียงคุณจำได้คืออะไร?">คำลับที่มีเพียงคุณจำได้คืออะไร?</option>
+          <option value="__custom__">ตั้งคำถามของฉันเอง</option>
+        </select>
+        <input class="hidden wide" type="text" id="newRecoveryCustomQuestion" maxlength="100" autocomplete="off" placeholder="พิมพ์คำถามกู้คืนของคุณ" />
+        <input class="wide" type="password" id="newRecoveryAnswer" maxlength="80" autocomplete="off" placeholder="กำหนดคำตอบลับสำหรับกรณีลืม PIN" />
+        <button class="btn btn-primary profile-create-action" type="button" onclick="createProfile()">+ สร้างโปรไฟล์และเข้าเรียน</button>
+      </div>
+      <div class="profile-feedback" id="profileCreateFeedback"></div>
+    </div>
+    <div class="profile-storage-note"><strong>ความเป็นส่วนตัวบนอุปกรณ์นี้:</strong> หน้าเลือกผู้เรียนจะไม่แสดง XP, TOEIC หรือ Progress ของใคร ต้องกรอก PIN ก่อนเปิดโปรไฟล์ หากลืม PIN ให้ตอบคำถามกู้คืนที่ตั้งไว้เพื่อสร้าง PIN ใหม่ เมื่อใช้เสร็จให้กด “ล็อก / เปลี่ยนผู้เรียน” ข้อมูลยังเก็บเฉพาะใน Browser นี้และยังไม่ซิงก์ข้ามอุปกรณ์</div>
   </div>
 </div>
 
@@ -1043,7 +1225,7 @@ const PLAN = [
 ];
 
 const defaultState = {
-  version: 4,
+  version: 7,
   name: "Bee",
   studyLevel: "B1",
   startDate: todayKey(),
@@ -1063,7 +1245,210 @@ const defaultState = {
   missions: {},
   activity: []
 };
-let state = loadState();
+
+const PROFILE_INDEX_KEY = 'beeEnglish180ProfilesV6';
+const PROFILE_DATA_PREFIX = 'beeEnglish180ProfileV6:';
+const PROFILE_SESSION_KEY = 'beeEnglish180UnlockedProfileV6';
+const PROFILE_MIGRATION_KEY = 'beeEnglish180ProfilesMigratedV6';
+const LEGACY_PROFILE_INDEX_KEY = 'beeEnglish180ProfilesV5';
+const LEGACY_PROFILE_DATA_PREFIX = 'beeEnglish180ProfileV5:';
+let profiles = [];
+let activeProfileId = '';
+let profileModalRequired = false;
+let profileAuthContext = {mode:'login',id:''};
+
+function profileStorageKey(id){ return PROFILE_DATA_PREFIX + id; }
+function normalizeProfileName(name){ return String(name||'').replace(/\s+/g,' ').trim(); }
+function cloneDefaultState(name='ผู้เรียน', level='B1'){
+  const next=structuredClone(defaultState);
+  next.version=7; next.name=normalizeProfileName(name)||'ผู้เรียน'; next.studyLevel=LEVEL_INFO[level]?level:'B1'; next.startDate=todayKey();
+  return next;
+}
+function mergeState(saved={}){
+  const base=structuredClone(defaultState);
+  return {
+    ...base,...saved,version:7,
+    skills:{...base.skills,...(saved.skills||{})},
+    toeic:{...base.toeic,...(saved.toeic||{}),history:[...((saved.toeic||{}).history||[])]},
+    days:{...(saved.days||{})},missions:{...(saved.missions||{})},
+    testHistory:[...(saved.testHistory||[])],activity:[...(saved.activity||[])]
+  };
+}
+function normalizeProfileMeta(x){
+  return {
+    id:String(x.id),name:normalizeProfileName(x.name),
+    createdAt:x.createdAt||new Date().toISOString(),lastUsedAt:x.lastUsedAt||x.createdAt||new Date().toISOString(),
+    pinSalt:String(x.pinSalt||''),pinHash:String(x.pinHash||''),pinVersion:Number(x.pinVersion||0),
+    recoveryQuestion:String(x.recoveryQuestion||''),recoverySalt:String(x.recoverySalt||''),recoveryHash:String(x.recoveryHash||''),recoveryVersion:Number(x.recoveryVersion||0)
+  };
+}
+function loadProfileIndex(){
+  try {
+    const value=JSON.parse(localStorage.getItem(PROFILE_INDEX_KEY)||'[]');
+    if(!Array.isArray(value)) return [];
+    return value.filter(x=>x&&x.id&&x.name).map(normalizeProfileMeta);
+  } catch(_){ return []; }
+}
+function saveProfileIndex(){
+  try { localStorage.setItem(PROFILE_INDEX_KEY,JSON.stringify(profiles)); } catch(_){}
+}
+function getSessionProfileId(){
+  try {
+    const raw=sessionStorage.getItem(PROFILE_SESSION_KEY)||'';
+    if(!raw)return '';
+    try { return String(JSON.parse(raw).id||''); } catch(_){ return raw; }
+  } catch(_){ return ''; }
+}
+function setSessionProfileId(id){
+  try {
+    if(id)sessionStorage.setItem(PROFILE_SESSION_KEY,JSON.stringify({id,unlockedAt:new Date().toISOString()}));
+    else sessionStorage.removeItem(PROFILE_SESSION_KEY);
+  } catch(_){}
+}
+function makeProfileId(){
+  const uuid=(window.crypto&&typeof window.crypto.randomUUID==='function')?window.crypto.randomUUID():`p-${Date.now()}-${Math.random().toString(36).slice(2,10)}`;
+  return uuid.replace(/[^a-zA-Z0-9_-]/g,'');
+}
+function getActiveProfile(){ return profiles.find(x=>x.id===activeProfileId)||null; }
+function loadProfileState(id){
+  let saved={};
+  try { saved=JSON.parse(localStorage.getItem(profileStorageKey(id))||'{}'); } catch(_){}
+  const loaded=mergeState(saved);
+  const meta=profiles.find(x=>x.id===id);
+  if(meta) loaded.name=meta.name;
+  return loaded;
+}
+function bytesToBase64(bytes){
+  let binary=''; for(const b of bytes)binary+=String.fromCharCode(b); return btoa(binary);
+}
+function randomSalt(){
+  const bytes=new Uint8Array(16);
+  if(window.crypto?.getRandomValues)window.crypto.getRandomValues(bytes);
+  else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
+  return bytesToBase64(bytes);
+}
+async function hashPin(pin,salt){
+  const source=`${salt}|${pin}|bee-english-180-v6`;
+  if(window.crypto?.subtle&&window.TextEncoder){
+    const digest=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));
+    return bytesToBase64(new Uint8Array(digest));
+  }
+  let h1=2166136261,h2=2246822519;
+  for(let round=0;round<1200;round++){
+    for(let i=0;i<source.length;i++){
+      const c=source.charCodeAt(i)+round;
+      h1=Math.imul(h1^c,16777619);h2=Math.imul(h2^(c+h1),3266489917);
+    }
+  }
+  return `fallback-${(h1>>>0).toString(16)}${(h2>>>0).toString(16)}`;
+}
+function validPin(pin){ return /^\d{4,6}$/.test(String(pin||'')); }
+function safeEqual(a,b){
+  a=String(a||'');b=String(b||'');let diff=a.length^b.length,max=Math.max(a.length,b.length);
+  for(let i=0;i<max;i++)diff|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);
+  return diff===0;
+}
+async function createPinCredentials(pin){
+  const pinSalt=randomSalt();
+  return {pinSalt,pinHash:await hashPin(pin,pinSalt),pinVersion:1};
+}
+async function verifyProfilePin(meta,pin){
+  if(!meta?.pinSalt||!meta?.pinHash)return false;
+  return safeEqual(await hashPin(pin,meta.pinSalt),meta.pinHash);
+}
+function normalizeRecoveryQuestion(value){ return String(value||'').replace(/\s+/g,' ').trim(); }
+function normalizeRecoveryAnswer(value){
+  const raw=String(value||'');
+  return (typeof raw.normalize==='function'?raw.normalize('NFKC'):raw).toLocaleLowerCase().replace(/\s+/g,' ').trim();
+}
+function validRecoveryAnswer(value){ const answer=normalizeRecoveryAnswer(value);return answer.length>=3&&answer.length<=80; }
+async function hashRecoveryAnswer(answer,salt){
+  const source=`${salt}|${normalizeRecoveryAnswer(answer)}|bee-english-180-v7-recovery`;
+  if(window.crypto?.subtle&&window.TextEncoder){
+    const digest=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));
+    return bytesToBase64(new Uint8Array(digest));
+  }
+  let h1=2166136261,h2=2246822519;
+  for(let round=0;round<1400;round++)for(let i=0;i<source.length;i++){const c=source.charCodeAt(i)+round;h1=Math.imul(h1^c,16777619);h2=Math.imul(h2^(c+h1),3266489917);}
+  return `fallback-recovery-${(h1>>>0).toString(16)}${(h2>>>0).toString(16)}`;
+}
+async function createRecoveryCredentials(question,answer){
+  const recoveryQuestion=normalizeRecoveryQuestion(question),recoverySalt=randomSalt();
+  return {recoveryQuestion,recoverySalt,recoveryHash:await hashRecoveryAnswer(answer,recoverySalt),recoveryVersion:1};
+}
+async function verifyRecoveryAnswer(meta,answer){
+  if(!meta?.recoverySalt||!meta?.recoveryHash)return false;
+  return safeEqual(await hashRecoveryAnswer(answer,meta.recoverySalt),meta.recoveryHash);
+}
+function selectedRecoveryQuestion(selectId,customId){
+  const select=document.getElementById(selectId),value=select?.value||'';
+  return normalizeRecoveryQuestion(value==='__custom__'?document.getElementById(customId)?.value:value);
+}
+function toggleNewCustomRecoveryQuestion(){
+  const custom=document.getElementById('newRecoveryQuestion')?.value==='__custom__';
+  document.getElementById('newRecoveryCustomQuestion')?.classList.toggle('hidden',!custom);
+  if(custom)document.getElementById('newRecoveryCustomQuestion')?.focus();
+}
+function toggleAuthCustomRecoveryQuestion(){
+  const custom=document.getElementById('authRecoveryQuestion')?.value==='__custom__';
+  document.getElementById('authRecoveryCustomQuestionWrap')?.classList.toggle('hidden',!custom);
+  if(custom)document.getElementById('authRecoveryCustomQuestion')?.focus();
+}
+function setAuthRecoveryQuestion(meta){
+  const select=document.getElementById('authRecoveryQuestion'),custom=document.getElementById('authRecoveryCustomQuestion');
+  if(!select||!custom)return;
+  const question=normalizeRecoveryQuestion(meta?.recoveryQuestion||'');
+  const known=[...select.options].some(o=>o.value===question&&question);
+  if(known){select.value=question;custom.value='';}
+  else if(question){select.value='__custom__';custom.value=question;}
+  else {select.value='';custom.value='';}
+  toggleAuthCustomRecoveryQuestion();
+}
+function copyLegacyProfiles(){
+  let oldProfiles=[];
+  try {
+    const raw=JSON.parse(localStorage.getItem(LEGACY_PROFILE_INDEX_KEY)||'[]');
+    if(Array.isArray(raw))oldProfiles=raw.filter(x=>x&&x.id&&x.name);
+  } catch(_){}
+  if(oldProfiles.length){
+    profiles=oldProfiles.map(normalizeProfileMeta).map(x=>({...x,pinSalt:'',pinHash:'',pinVersion:0}));
+    for(const meta of profiles){
+      let oldState={};
+      try { oldState=JSON.parse(localStorage.getItem(LEGACY_PROFILE_DATA_PREFIX+meta.id)||'{}'); } catch(_){}
+      const migrated=mergeState(oldState);migrated.name=meta.name;migrated.version=7;
+      try { localStorage.setItem(profileStorageKey(meta.id),JSON.stringify(migrated)); } catch(_){}
+    }
+    saveProfileIndex();
+    return true;
+  }
+  try {
+    const raw=localStorage.getItem('beeEnglish180');
+    if(raw){
+      const legacy=JSON.parse(raw),name=normalizeProfileName(legacy.name)||'Bee',id=makeProfileId(),now=new Date().toISOString();
+      const migrated=mergeState(legacy);migrated.name=name;migrated.version=7;
+      profiles=[{id,name,createdAt:now,lastUsedAt:now,pinSalt:'',pinHash:'',pinVersion:0}];
+      localStorage.setItem(profileStorageKey(id),JSON.stringify(migrated));saveProfileIndex();
+      return true;
+    }
+  } catch(_){}
+  return false;
+}
+function migrateLegacyState(){
+  profiles=loadProfileIndex();
+  try { if(localStorage.getItem(PROFILE_MIGRATION_KEY)==='1') return; } catch(_){}
+  if(!profiles.length)copyLegacyProfiles();
+  try { localStorage.setItem(PROFILE_MIGRATION_KEY,'1'); } catch(_){}
+}
+function initializeProfileState(){
+  migrateLegacyState();
+  profiles=loadProfileIndex();
+  const sessionId=getSessionProfileId(),meta=profiles.find(x=>x.id===sessionId);
+  if(meta&&meta.pinHash)activeProfileId=sessionId;
+  else { activeProfileId='';setSessionProfileId(''); }
+  return activeProfileId?loadProfileState(activeProfileId):cloneDefaultState();
+}
+
+let state = initializeProfileState();
 let listenIndex = 0, speakIndex = 0, readIndex = 0, writeIndex = 0, dictationIndex = 0;
 let mediaRecorder = null, recordedChunks = [], recordedAudioUrl = null;
 let memoryFirst = null, memoryLock = false, memoryMoves = 0, memoryMatches = 0;
@@ -1073,20 +1458,229 @@ let activeTest = null, testIndex = 0, testScore = 0, testAnswers = [], testTimer
 let toeicPart = 1, toeicIndex = 0;
 let toeicExam = {active:false, mode:null, questions:[], answers:{}, flagged:{}, playedAudio:{}, currentIndex:0, sectionIndex:0, sectionEndAt:0, timer:null, result:null};
 
-function loadState(){
-  try {
-    const saved=JSON.parse(localStorage.getItem('beeEnglish180')||'{}');
-    return {...defaultState,...saved,skills:{...defaultState.skills,...(saved.skills||{})},toeic:{...defaultState.toeic,...(saved.toeic||{}),history:[...((saved.toeic||{}).history||[])]},days:{...(saved.days||{})},missions:{...(saved.missions||{})}};
-  }
-  catch(e){ return structuredClone(defaultState); }
+function saveState(){
+  if(!activeProfileId) return;
+  const meta=getActiveProfile();
+  if(meta){ state.name=meta.name; meta.lastUsedAt=new Date().toISOString(); }
+  state.version=7;
+  try { localStorage.setItem(profileStorageKey(activeProfileId),JSON.stringify(state)); } catch(_){ toast('ไม่สามารถบันทึกข้อมูลใน Browser นี้ได้'); }
+  saveProfileIndex();
+  renderAll();
 }
-function saveState(){ localStorage.setItem('beeEnglish180', JSON.stringify(state)); renderAll(); }
 function todayKey(d=new Date()){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function dayDiff(a,b){ return Math.floor((new Date(b)-new Date(a))/86400000); }
 function targetDate(){ const d = new Date(state.startDate); d.setDate(d.getDate()+180); return d; }
 function fmtDate(d){ return new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'long',year:'numeric'}).format(d); }
 function clamp(n,min,max){ return Math.max(min,Math.min(max,n)); }
 function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2200); }
+function escapeHtml(value){ return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function profileInitial(name){ return Array.from(normalizeProfileName(name)||'U')[0].toUpperCase(); }
+function profileNameExists(name,excludeId=''){ const key=normalizeProfileName(name).toLocaleLowerCase();return profiles.some(x=>x.id!==excludeId&&x.name.toLocaleLowerCase()===key); }
+function renderProfileSwitcher(){
+  const name=getActiveProfile()?.name||state.name||'เลือกผู้เรียน';
+  const nameEl=document.getElementById('profileNameTop'),initialEl=document.getElementById('profileInitialTop'),welcome=document.getElementById('welcomeName');
+  if(nameEl)nameEl.textContent=name;if(initialEl)initialEl.textContent=profileInitial(name);if(welcome)welcome.textContent=name;
+}
+function resetProfileModalView(){
+  profileAuthContext={mode:'login',id:''};
+  document.getElementById('profileAuthBox')?.classList.add('hidden');
+  document.getElementById('profileList')?.classList.remove('hidden');
+  document.getElementById('profileCreateBox')?.classList.remove('hidden');
+  const title=document.getElementById('profileModalTitle'),subtitle=document.getElementById('profileModalSubtitle');
+  if(title)title.textContent='เข้าสู่โปรไฟล์ผู้เรียน';
+  if(subtitle)subtitle.textContent='เลือกชื่อของคุณแล้วกรอก PIN คะแนนและ Progress ของแต่ละคนจะไม่แสดงในหน้านี้';
+  ['authCurrentPin','authNewPin','authConfirmPin','authRecoveryAnswer','authRecoveryCustomQuestion','authResetConfirm'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const question=document.getElementById('authRecoveryQuestion');if(question)question.value='';
+  const feedback=document.getElementById('profileAuthFeedback');if(feedback)feedback.textContent='';
+  document.getElementById('profileForgotPinBtn')?.classList.add('hidden');
+}
+function renderProfileModal(){
+  profiles=loadProfileIndex();
+  const list=document.getElementById('profileList'); if(!list)return;
+  if(!profiles.length){
+    list.innerHTML='<div class="profile-empty"><strong>ยังไม่มีโปรไฟล์ผู้เรียน</strong><br><span class="small">กรอกชื่อ กำหนด PIN และคำถามกู้คืนด้านล่างเพื่อเริ่มต้นใช้งาน</span></div>';
+  } else {
+    const ordered=[...profiles].sort((a,b)=>String(a.name).localeCompare(String(b.name),'th'));
+    list.innerHTML=ordered.map(meta=>{
+      const active=meta.id===activeProfileId,name=escapeHtml(meta.name),id=escapeHtml(meta.id),hasPin=Boolean(meta.pinHash),hasRecovery=Boolean(meta.recoveryHash&&meta.recoveryQuestion);
+      const status=hasPin?`🔒 ป้องกันด้วย PIN${hasRecovery?' • กู้คืนได้':' • ยังไม่ได้ตั้งกู้คืน'}`:'⚠️ โปรไฟล์เดิม — กรุณาตั้ง PIN และคำถามกู้คืน';
+      return `<article class="profile-card ${active?'active':''}"><div class="profile-card-head"><span class="profile-avatar large">${escapeHtml(profileInitial(meta.name))}</span><div class="profile-card-title"><strong>${name}</strong><span>${active?'กำลังใช้งานในแท็บนี้':'ข้อมูลการเรียนถูกซ่อนไว้'}</span></div></div><div class="profile-lock-line ${hasPin?'':'needs-pin'}">${status}</div><div class="profile-actions"><button class="btn ${active?'btn-secondary':'btn-primary'}" type="button" onclick="beginProfileAccess('${id}')">${active?'กลับเข้าแอป':hasPin?'กรอก PIN เพื่อเข้าเรียน':'ตั้ง PIN และเข้าเรียน'}</button>${active?'<button class="btn btn-ghost" type="button" onclick="lockAndOpenProfiles()">ล็อก</button>':''}</div></article>`;
+    }).join('');
+  }
+  const close=document.getElementById('profileCloseBtn');if(close)close.classList.toggle('hidden',profileModalRequired||!activeProfileId);
+}
+function openProfileModal(required=false){
+  if(toeicExam.active){ toast('กรุณาส่งหรือยุติ TOEIC Simulation ก่อน'); return; }
+  if(activeTest){ toast('กรุณาส่งหรือยุติแบบทดสอบก่อน'); return; }
+  profileModalRequired=Boolean(required||!activeProfileId);
+  resetProfileModalView();renderProfileModal();
+  document.getElementById('profileModal').classList.add('show');document.body.classList.add('profile-modal-open');
+  setTimeout(()=>{if(!profiles.length)document.getElementById('newProfileName')?.focus();},80);
+}
+function closeProfileModal(){
+  if(profileModalRequired||!activeProfileId)return;
+  document.getElementById('profileModal').classList.remove('show');document.body.classList.remove('profile-modal-open');
+  resetProfileModalView();
+  const feedback=document.getElementById('profileCreateFeedback');if(feedback)feedback.textContent='';
+}
+function hideProfileAuth(){ resetProfileModalView();renderProfileModal(); }
+function configureProfileAuth(mode,meta){
+  profileAuthContext={mode,id:meta.id};
+  document.getElementById('profileList').classList.add('hidden');
+  document.getElementById('profileCreateBox').classList.add('hidden');
+  document.getElementById('profileAuthBox').classList.remove('hidden');
+  document.getElementById('profileAuthAvatar').textContent=profileInitial(meta.name);
+  const visibility={
+    authCurrentPinWrap:['login','change','delete','recoverySetup','resetLearning'].includes(mode),
+    authNewPinWrap:['setup','change','recover','recoverReset'].includes(mode),
+    authConfirmPinWrap:['setup','change','recover','recoverReset'].includes(mode),
+    authRecoveryQuestionWrap:['setup','recoverySetup','recoverReset'].includes(mode),
+    authRecoveryQuestionDisplayWrap:mode==='recover',
+    authRecoveryAnswerWrap:['setup','recoverySetup','recover','recoverReset'].includes(mode),
+    authResetLevelWrap:['resetLearning','recoverReset'].includes(mode),
+    authResetConfirmWrap:['resetLearning','recoverReset'].includes(mode),
+    authResetWarning:['resetLearning','recoverReset'].includes(mode)
+  };
+  Object.entries(visibility).forEach(([id,show])=>document.getElementById(id)?.classList.toggle('hidden',!show));
+  document.getElementById('profileForgotPinBtn')?.classList.toggle('hidden',mode!=='login');
+  setAuthRecoveryQuestion(['recoverySetup'].includes(mode)?meta:null);
+  if(mode==='recover')document.getElementById('authRecoveryQuestionDisplay').textContent=meta.recoveryQuestion||'ไม่พบคำถามกู้คืน';
+  const currentLevel=loadProfileState(meta.id).studyLevel||'B1';document.getElementById('authResetLevel').value=currentLevel;
+  const title=document.getElementById('profileAuthTitle'),desc=document.getElementById('profileAuthDescription'),submit=document.getElementById('profileAuthSubmit'),warning=document.getElementById('authResetWarning');
+  if(mode==='setup'){
+    title.textContent=`ตั้ง PIN สำหรับ ${meta.name}`;desc.textContent='คะแนนเดิมยังอยู่ครบ กรุณากำหนด PIN และคำถามกู้คืนก่อนเข้าใช้';submit.textContent='บันทึกและเข้าเรียน';
+  } else if(mode==='change'){
+    title.textContent=`เปลี่ยน PIN ของ ${meta.name}`;desc.textContent='กรอก PIN ปัจจุบัน แล้วกำหนด PIN ใหม่';submit.textContent='บันทึก PIN ใหม่';
+  } else if(mode==='recoverySetup'){
+    title.textContent=`ตั้งค่าการกู้คืนของ ${meta.name}`;desc.textContent='ยืนยัน PIN ปัจจุบัน แล้วเลือกคำถามพร้อมคำตอบลับที่คุณจำได้';submit.textContent='บันทึกคำถามกู้คืน';
+  } else if(mode==='recover'){
+    title.textContent=`กู้คืน PIN ของ ${meta.name}`;desc.textContent='ตอบคำถามกู้คืนให้ถูกต้อง แล้วกำหนด PIN ใหม่';submit.textContent='สร้าง PIN ใหม่และเข้าเรียน';
+  } else if(mode==='recoverReset'){
+    title.textContent=`เริ่มโปรไฟล์ ${meta.name} ใหม่`;desc.textContent='โปรไฟล์นี้ไม่มีคำถามกู้คืน จึงเปิดข้อมูลเดิมไม่ได้ คุณสามารถล้าง Progress เดิม กำหนด PIN และคำถามกู้คืนใหม่';submit.textContent='ล้างข้อมูลและเริ่มใหม่';
+    warning.textContent='ไม่สามารถกู้คะแนนเดิมได้ การดำเนินการนี้จะลบ XP, Streak, แบบทดสอบ และประวัติ TOEIC ของโปรไฟล์นี้อย่างถาวร';
+  } else if(mode==='resetLearning'){
+    title.textContent=`เริ่มการเรียนของ ${meta.name} ใหม่`;desc.textContent='ยืนยัน PIN เลือกระดับเริ่มต้น และพิมพ์ RESET เพื่อสร้างแผน 180 วันใหม่';submit.textContent='รีเซ็ตการเรียน';
+    warning.textContent='ระบบจะลบ XP, Streak, คะแนนแบบทดสอบ, TOEIC และประวัติทั้งหมด แต่จะเก็บชื่อ PIN คำถามกู้คืน เป้าหมายรายวัน และสำเนียงไว้';
+  } else if(mode==='delete'){
+    title.textContent=`ลบโปรไฟล์ ${meta.name}`;desc.textContent='กรอก PIN เพื่อยืนยันการลบคะแนนและประวัติทั้งหมดอย่างถาวร';submit.textContent='ยืนยันลบโปรไฟล์';
+  } else {
+    title.textContent=`เข้าสู่โปรไฟล์ ${meta.name}`;desc.textContent='กรอก PIN เพื่อเปิด Progress คะแนน และประวัติของคุณ';submit.textContent='เข้าสู่ระบบ';
+  }
+  document.getElementById('profileAuthFeedback').textContent='';
+  ['authCurrentPin','authNewPin','authConfirmPin','authRecoveryAnswer','authResetConfirm'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const focusId=mode==='setup'||mode==='recoverReset'?'authNewPin':mode==='recover'?'authRecoveryAnswer':'authCurrentPin';
+  setTimeout(()=>document.getElementById(focusId)?.focus(),70);
+}
+function beginProfileAccess(id){
+  profiles=loadProfileIndex();const meta=profiles.find(x=>x.id===id);if(!meta)return;
+  if(id===activeProfileId){closeProfileModal();return;}
+  configureProfileAuth(meta.pinHash?'login':'setup',meta);
+}
+function beginForgotPin(){
+  profiles=loadProfileIndex();const meta=profiles.find(x=>x.id===profileAuthContext.id);if(!meta)return;
+  configureProfileAuth(meta.recoveryHash&&meta.recoveryQuestion?'recover':'recoverReset',meta);
+}
+async function createProfile(){
+  profiles=loadProfileIndex();
+  const input=document.getElementById('newProfileName'),feedback=document.getElementById('profileCreateFeedback');
+  const name=normalizeProfileName(input.value),level=document.getElementById('newProfileLevel').value;
+  const pin=document.getElementById('newProfilePin').value,confirmPin=document.getElementById('newProfilePinConfirm').value;
+  const recoveryQuestion=selectedRecoveryQuestion('newRecoveryQuestion','newRecoveryCustomQuestion'),recoveryAnswer=document.getElementById('newRecoveryAnswer').value;
+  feedback.textContent='';
+  if(!name){feedback.textContent='กรุณาใส่ชื่อผู้เรียน';input.focus();return;}
+  if(name.length>30){feedback.textContent='ชื่อยาวได้ไม่เกิน 30 ตัวอักษร';return;}
+  if(profileNameExists(name)){feedback.textContent='มีชื่อนี้แล้ว กรุณาใช้ชื่ออื่นหรือเลือกโปรไฟล์เดิม';return;}
+  if(!validPin(pin)){feedback.textContent='PIN ต้องเป็นตัวเลข 4–6 หลัก';document.getElementById('newProfilePin').focus();return;}
+  if(pin!==confirmPin){feedback.textContent='PIN ที่ยืนยันไม่ตรงกัน';document.getElementById('newProfilePinConfirm').focus();return;}
+  if(!recoveryQuestion){feedback.textContent='กรุณาเลือกหรือพิมพ์คำถามกู้คืน PIN';return;}
+  if(!validRecoveryAnswer(recoveryAnswer)){feedback.textContent='คำตอบกู้คืนต้องมีอย่างน้อย 3 ตัวอักษร';document.getElementById('newRecoveryAnswer').focus();return;}
+  const id=makeProfileId(),now=new Date().toISOString(),newState=cloneDefaultState(name,level),credentials=await createPinCredentials(pin),recovery=await createRecoveryCredentials(recoveryQuestion,recoveryAnswer);
+  try { localStorage.setItem(profileStorageKey(id),JSON.stringify(newState)); } catch(_){feedback.textContent='Browser ไม่อนุญาตให้บันทึกข้อมูล';return;}
+  profiles.push({id,name,createdAt:now,lastUsedAt:now,...credentials,...recovery});saveProfileIndex();
+  setSessionProfileId(id);location.reload();
+}
+function freshLearningState(meta,level,previous={}){
+  const next=cloneDefaultState(meta.name,LEVEL_INFO[level]?level:'B1');
+  next.dailyGoal=Number(previous.dailyGoal)||50;next.toeicGoal=Number(previous.toeicGoal)||650;next.accent=previous.accent||'en-US';next.startDate=todayKey();
+  return next;
+}
+function saveFreshLearningState(meta,level){
+  const previous=loadProfileState(meta.id),next=freshLearningState(meta,level,previous);
+  localStorage.setItem(profileStorageKey(meta.id),JSON.stringify(next));
+  if(meta.id===activeProfileId)state=next;
+}
+async function submitProfileAuth(){
+  profiles=loadProfileIndex();
+  const {mode,id}=profileAuthContext,meta=profiles.find(x=>x.id===id),feedback=document.getElementById('profileAuthFeedback');
+  if(!meta){feedback.textContent='ไม่พบโปรไฟล์นี้ กรุณาย้อนกลับแล้วลองใหม่';return;}
+  const currentPin=document.getElementById('authCurrentPin').value,newPin=document.getElementById('authNewPin').value,confirmPin=document.getElementById('authConfirmPin').value;
+  const recoveryAnswer=document.getElementById('authRecoveryAnswer').value,recoveryQuestion=selectedRecoveryQuestion('authRecoveryQuestion','authRecoveryCustomQuestion');
+  const resetLevel=document.getElementById('authResetLevel').value,resetConfirm=document.getElementById('authResetConfirm').value.trim().toUpperCase();
+  feedback.textContent='';
+  if(mode==='setup'){
+    if(!validPin(newPin)){feedback.textContent='PIN ต้องเป็นตัวเลข 4–6 หลัก';return;}
+    if(newPin!==confirmPin){feedback.textContent='PIN ที่ยืนยันไม่ตรงกัน';return;}
+    if(!recoveryQuestion){feedback.textContent='กรุณาเลือกหรือพิมพ์คำถามกู้คืน';return;}
+    if(!validRecoveryAnswer(recoveryAnswer)){feedback.textContent='คำตอบกู้คืนต้องมีอย่างน้อย 3 ตัวอักษร';return;}
+    Object.assign(meta,await createPinCredentials(newPin),await createRecoveryCredentials(recoveryQuestion,recoveryAnswer));meta.lastUsedAt=new Date().toISOString();saveProfileIndex();setSessionProfileId(id);location.reload();return;
+  }
+  if(mode==='recover'){
+    if(!validRecoveryAnswer(recoveryAnswer)){feedback.textContent='กรุณากรอกคำตอบกู้คืน';return;}
+    if(!(await verifyRecoveryAnswer(meta,recoveryAnswer))){feedback.textContent='คำตอบกู้คืนไม่ถูกต้อง กรุณาลองอีกครั้ง';document.getElementById('authRecoveryAnswer').select();return;}
+    if(!validPin(newPin)){feedback.textContent='PIN ใหม่ต้องเป็นตัวเลข 4–6 หลัก';return;}
+    if(newPin!==confirmPin){feedback.textContent='PIN ใหม่ที่ยืนยันไม่ตรงกัน';return;}
+    Object.assign(meta,await createPinCredentials(newPin));meta.lastUsedAt=new Date().toISOString();saveProfileIndex();setSessionProfileId(id);location.reload();return;
+  }
+  if(mode==='recoverReset'){
+    if(!validPin(newPin)){feedback.textContent='PIN ใหม่ต้องเป็นตัวเลข 4–6 หลัก';return;}
+    if(newPin!==confirmPin){feedback.textContent='PIN ใหม่ที่ยืนยันไม่ตรงกัน';return;}
+    if(!recoveryQuestion){feedback.textContent='กรุณาเลือกหรือพิมพ์คำถามกู้คืนใหม่';return;}
+    if(!validRecoveryAnswer(recoveryAnswer)){feedback.textContent='คำตอบกู้คืนต้องมีอย่างน้อย 3 ตัวอักษร';return;}
+    if(resetConfirm!=='RESET'){feedback.textContent='กรุณาพิมพ์คำว่า RESET เพื่อยืนยัน';return;}
+    if(!confirm(`ลบ Progress เดิมของ “${meta.name}” และเริ่มใหม่หรือไม่? ข้อมูลเดิมจะกู้คืนไม่ได้`))return;
+    Object.assign(meta,await createPinCredentials(newPin),await createRecoveryCredentials(recoveryQuestion,recoveryAnswer));meta.lastUsedAt=new Date().toISOString();
+    try{saveFreshLearningState(meta,resetLevel);}catch(_){feedback.textContent='Browser ไม่อนุญาตให้บันทึกข้อมูล';return;}
+    saveProfileIndex();setSessionProfileId(id);location.reload();return;
+  }
+  if(!validPin(currentPin)){feedback.textContent='กรุณากรอก PIN 4–6 หลัก';return;}
+  if(!(await verifyProfilePin(meta,currentPin))){feedback.textContent='PIN ไม่ถูกต้อง กรุณาลองอีกครั้ง';document.getElementById('authCurrentPin').select();return;}
+  if(mode==='change'){
+    if(!validPin(newPin)){feedback.textContent='PIN ใหม่ต้องเป็นตัวเลข 4–6 หลัก';return;}
+    if(newPin!==confirmPin){feedback.textContent='PIN ใหม่ที่ยืนยันไม่ตรงกัน';return;}
+    if(currentPin===newPin){feedback.textContent='PIN ใหม่ต้องต่างจาก PIN ปัจจุบัน';return;}
+    Object.assign(meta,await createPinCredentials(newPin));meta.lastUsedAt=new Date().toISOString();saveProfileIndex();closeProfileModal();toast('เปลี่ยน PIN เรียบร้อยแล้ว');return;
+  }
+  if(mode==='recoverySetup'){
+    if(!recoveryQuestion){feedback.textContent='กรุณาเลือกหรือพิมพ์คำถามกู้คืน';return;}
+    if(!validRecoveryAnswer(recoveryAnswer)){feedback.textContent='คำตอบกู้คืนต้องมีอย่างน้อย 3 ตัวอักษร';return;}
+    Object.assign(meta,await createRecoveryCredentials(recoveryQuestion,recoveryAnswer));meta.lastUsedAt=new Date().toISOString();saveProfileIndex();closeProfileModal();renderSettings();toast('บันทึกคำถามกู้คืนแล้ว');return;
+  }
+  if(mode==='resetLearning'){
+    if(resetConfirm!=='RESET'){feedback.textContent='กรุณาพิมพ์คำว่า RESET เพื่อยืนยัน';return;}
+    if(!confirm(`รีเซ็ตการเรียนของ “${meta.name}” และเริ่มแผน 180 วันใหม่หรือไม่?`))return;
+    try{saveFreshLearningState(meta,resetLevel);}catch(_){feedback.textContent='Browser ไม่อนุญาตให้บันทึกข้อมูล';return;}
+    meta.lastUsedAt=new Date().toISOString();saveProfileIndex();location.reload();return;
+  }
+  if(mode==='delete'){
+    if(!confirm(`ลบโปรไฟล์ “${meta.name}” และข้อมูลการเรียนทั้งหมดหรือไม่? การดำเนินการนี้ย้อนกลับไม่ได้`))return;
+    try { localStorage.removeItem(profileStorageKey(id)); } catch(_){}
+    profiles=profiles.filter(x=>x.id!==id);saveProfileIndex();setSessionProfileId('');location.reload();return;
+  }
+  meta.lastUsedAt=new Date().toISOString();saveProfileIndex();setSessionProfileId(id);location.reload();
+}
+function openPinAction(mode){
+  if(!activeProfileId){openProfileModal(true);return;}
+  if(toeicExam.active||activeTest){toast('กรุณาจบแบบทดสอบก่อนจัดการบัญชี');return;}
+  profiles=loadProfileIndex();const meta=profiles.find(x=>x.id===activeProfileId);if(!meta)return;
+  profileModalRequired=false;renderProfileModal();
+  document.getElementById('profileModal').classList.add('show');document.body.classList.add('profile-modal-open');
+  configureProfileAuth(mode,meta);
+}
+function lockAndOpenProfiles(){
+  if(toeicExam.active){toast('กรุณาส่งหรือยุติ TOEIC Simulation ก่อน');return;}
+  if(activeTest&&!confirm('แบบทดสอบที่กำลังทำจะยุติลง ต้องการล็อกโปรไฟล์หรือไม่?'))return;
+  setSessionProfileId('');location.reload();
+}
 function addXP(amount, skill=null, minutes=0){
   const t=todayKey();
   if(!state.days[t]) state.days[t]={xp:0,minutes:0};
@@ -1272,6 +1866,7 @@ function goSection(id){
   if(id==='progress') renderProgress();
 }
 function renderAll(){
+  renderProfileSwitcher();
   document.getElementById('streakTop').textContent=state.streak;
   document.getElementById('xpTop').textContent=state.xp;
   document.getElementById('levelTop').textContent=levelFromXP();
@@ -1336,24 +1931,31 @@ function renderSkills(){
   document.getElementById('skillCards').innerHTML=arr.map(([k,ic,t,d])=>{const p=clamp(Math.round((state.skills[k]||0)/12),0,100);return `<div class="card skill-card"><div class="icon">${ic}</div><h4>${t}</h4><p>${d}</p><div class="progress"><div class="progress-track"><div class="progress-bar" style="width:${p}%"></div></div><div class="progress-meta"><span>${state.skills[k]||0} XP</span><span>${p}%</span></div></div></div>`}).join('');
 }
 function renderSettings(){
-  document.getElementById('learnerName').value=state.name;
+  document.getElementById('learnerName').value=getActiveProfile()?.name||state.name;
   document.getElementById('dailyGoal').value=String(state.dailyGoal);
   document.getElementById('studyLevel').value=state.studyLevel||'B1';
   document.getElementById('toeicGoal').value=String(state.toeicGoal);
   document.getElementById('voiceAccent').value=state.accent;
   document.getElementById('startDateInput').value=fmtDate(new Date(state.startDate));
+  const meta=getActiveProfile(),status=document.getElementById('recoveryStatus');
+  if(status)status.textContent=meta?.recoveryHash&&meta?.recoveryQuestion?`ตั้งค่าแล้ว: ${meta.recoveryQuestion}`:'ยังไม่ได้ตั้งคำถามกู้คืน กรุณาตั้งไว้ก่อนเพื่อให้สร้าง PIN ใหม่ได้เมื่อจำ PIN ไม่ได้';
 }
 function saveSettings(){
-  const oldLevel=state.studyLevel;
-  state.name=document.getElementById('learnerName').value.trim()||'Bee';
+  if(!activeProfileId){openProfileModal(true);return;}
+  profiles=loadProfileIndex();
+  const oldLevel=state.studyLevel,meta=profiles.find(x=>x.id===activeProfileId);
+  const requestedName=normalizeProfileName(document.getElementById('learnerName').value);
+  if(!requestedName){toast('กรุณาใส่ชื่อผู้เรียน');return;}
+  if(profileNameExists(requestedName,activeProfileId)){toast('มีโปรไฟล์ชื่อนี้แล้ว กรุณาใช้ชื่ออื่น');return;}
+  if(meta){meta.name=requestedName;meta.lastUsedAt=new Date().toISOString();state.name=requestedName;saveProfileIndex();}
   state.dailyGoal=+document.getElementById('dailyGoal').value;
   state.studyLevel=document.getElementById('studyLevel').value;
   state.toeicGoal=+document.getElementById('toeicGoal').value;
   state.accent=document.getElementById('voiceAccent').value;
   if(oldLevel!==state.studyLevel){listenIndex=speakIndex=readIndex=writeIndex=0;}
-  saveState(); renderListening();renderSpeaking();renderReading();renderWriting(); toast('บันทึกการตั้งค่าแล้ว');
+  saveState(); renderListening();renderSpeaking();renderReading();renderWriting(); toast('บันทึกการตั้งค่าของ '+requestedName+' แล้ว');
 }
-function resetApp(){ if(confirm('ต้องการล้างคะแนนและประวัติทั้งหมดหรือไม่?')){ localStorage.removeItem('beeEnglish180'); state=structuredClone(defaultState); saveState(); location.reload(); } }
+function resetApp(){ openPinAction('resetLearning'); }
 
 function newListening(){ const arr=levelSkillData('listening');listenIndex=(listenIndex+1)%arr.length;renderListening(); }
 function renderListening(){
@@ -1862,11 +2464,15 @@ function renderProgress(){
   const arr=[['listening','Listening'],['speaking','Speaking'],['reading','Reading'],['writing','Writing']];document.getElementById('progressSkills').innerHTML=arr.map(([k,t])=>`<div class="card mini-stat"><strong>${state.skills[k]||0}</strong><span>${t} XP</span></div>`).join('');
   const min=arr.sort((a,b)=>(state.skills[a[0]]||0)-(state.skills[b[0]]||0))[0];document.getElementById('coachAdvice').innerHTML=`สัปดาห์นี้ควรเพิ่ม <b>${min[1]}</b> อย่างน้อย 3 ครั้ง และรักษา Speaking วันละ 15–20 นาที จุดสำคัญคือพูดออกเสียงทุกวัน แม้ยังไม่สมบูรณ์ ใช้รูปแบบ <b>ฟัง → พูดตาม → พูดเอง → ฟังเสียงตัวเอง</b> เพื่อสร้างความคล่องและความมั่นใจ`;
 }
-function exportProgress(){ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Bee_English_180_Progress.json';a.click();URL.revokeObjectURL(a.href); }
+function exportProgress(){ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a'),safe=(state.name||'Learner').replace(/[^a-zA-Z0-9ก-๙_-]+/g,'_');a.href=URL.createObjectURL(blob);a.download=`Bee_English_180_${safe}_Progress.json`;a.click();URL.revokeObjectURL(a.href); }
 
 function init(){
   navSetup();renderLevelSelectors();renderListening();renderSpeaking();renderReading();renderWriting();startMemoryGame();setupBuilder();newDictation();renderToeicButtons();renderToeicQuestion();renderAll();renderProgress();
   document.getElementById('planModal').addEventListener('click',e=>{if(e.target.id==='planModal')closeModal('planModal')});
+  document.getElementById('profileModal').addEventListener('click',e=>{if(e.target.id==='profileModal')closeProfileModal()});
+  ['newProfileName','newProfilePin','newProfilePinConfirm','newRecoveryCustomQuestion','newRecoveryAnswer'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')createProfile();}));
+  ['authCurrentPin','authNewPin','authConfirmPin','authRecoveryCustomQuestion','authRecoveryAnswer','authResetConfirm'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')submitProfileAuth();}));
+  if(!activeProfileId){document.body.classList.add('profile-locked');openProfileModal(true);}else document.body.classList.remove('profile-locked');
 }
 init();
 </script>

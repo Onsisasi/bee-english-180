@@ -1,4 +1,4 @@
-const CACHE = 'bee-english-180-v4';
+const CACHE = 'bee-english-180-v7-pin-recovery-reset';
 const APP_SHELL = [
   './',
   './index.html',
@@ -26,9 +26,7 @@ async function cacheResponse(request, response) {
   try {
     const cache = await caches.open(CACHE);
     await cache.put(request, response.clone());
-  } catch (_) {
-    // Cross-origin or storage errors should not block the live response.
-  }
+  } catch (_) {}
   return response;
 }
 
@@ -36,7 +34,6 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
 
-  // Navigation uses network first so a newly committed GitHub version appears quickly.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -46,8 +43,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Photographs and icons use cache first, then the network. A failed image is
-  // allowed to fail so the HTML can show its clear offline fallback message.
   if (request.destination === 'image') {
     event.respondWith(
       caches.match(request).then(cached => cached ||
@@ -57,7 +52,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // App resources use stale-while-revalidate for fast repeat loading.
   event.respondWith(
     caches.match(request).then(cached => {
       const network = fetch(request)
