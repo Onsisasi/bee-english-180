@@ -276,8 +276,19 @@
     .exam-question-number { color: var(--primary); font-weight: 900; text-transform: uppercase; font-size: 12px; letter-spacing: .5px; }
     .exam-question-card h3 { margin: 8px 0 12px; font-size: 22px; line-height: 1.45; }
     .exam-directions { color: var(--muted); background: #f6f6fb; border: 1px solid var(--line); padding: 11px 13px; border-radius: 12px; line-height: 1.55; font-size: 13px; }
-    .exam-scene { min-height: 230px; display: grid; place-items: center; border-radius: 20px; margin: 14px 0; background: linear-gradient(135deg, #eef0ff, #fff4dd); border: 1px solid var(--line); text-align: center; padding: 24px; }
-    .scene-emoji { font-size: 72px; display: block; margin-bottom: 10px; }
+    .exam-scene { min-height: 260px; max-height: 470px; display: flex; align-items: center; justify-content: center; border-radius: 20px; margin: 14px 0; background: #141a2b; border: 1px solid var(--line); text-align: center; padding: 0; overflow: hidden; position: relative; }
+    .exam-scene img { width: 100%; height: 100%; max-height: 468px; object-fit: contain; display: block; background: #141a2b; }
+    .photo-fallback { min-height: 260px; width: 100%; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 8px; padding: 28px; background: linear-gradient(135deg, #eef0ff, #fff4dd); color: var(--ink); }
+    .photo-fallback strong { font-size: 18px; }
+    .practice-photo { min-height: 220px; max-height: 390px; margin: 12px 0 16px; border-radius: 18px; overflow: hidden; background: #141a2b; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; }
+    .practice-photo img { width: 100%; height: 100%; max-height: 388px; object-fit: contain; display: block; }
+    .voice-check-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 14px; background: linear-gradient(135deg, #f4f6ff, #fffaf0); }
+    .voice-check-copy { display: flex; align-items: flex-start; gap: 12px; }
+    .voice-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: #e9ecff; font-size: 22px; flex: 0 0 auto; }
+    .voice-status { margin-top: 5px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .voice-status.ready { color: #146c43; font-weight: 700; }
+    .voice-status.fallback { color: #9a6200; }
+    @media (max-width: 720px) { .voice-check-card { align-items: stretch; flex-direction: column; } .voice-check-card .btn { width: 100%; } .exam-scene { min-height: 220px; } }
     .scene-caption { color: var(--muted); font-size: 12px; }
     .exam-options { display: grid; gap: 10px; margin-top: 16px; }
     .exam-option { width: 100%; display: flex; gap: 11px; align-items: flex-start; text-align: left; border: 1px solid #dfe1ef; background: white; padding: 13px 14px; border-radius: 13px; line-height: 1.45; }
@@ -639,6 +650,18 @@
           </div>
         </div>
 
+        <div class="card voice-check-card">
+          <div class="voice-check-copy">
+            <div class="voice-icon">🎙️</div>
+            <div>
+              <strong>TOEIC-style Voice Check</strong>
+              <div class="voice-status" id="toeicVoiceStatus">กำลังตรวจสอบเสียงภาษาอังกฤษในอุปกรณ์…</div>
+              <div class="small muted">ระบบจะแยกเสียงชาย–หญิง สลับผู้พูดใน Part 2–3 และใช้ US/UK/AU ตามเสียงที่อุปกรณ์รองรับ • เป็นเสียงจำลองจาก Browser ไม่ใช่เสียงบันทึกทางการของ ETS</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary" onclick="previewToeicVoices()">▶ ทดสอบเสียงชาย–หญิง</button>
+        </div>
+
         <div class="exam-mode-grid">
           <div class="card exam-mode-card featured">
             <span class="level-chip">🏆 Real Simulation</span>
@@ -874,18 +897,22 @@ const DATA = {
   },
   toeic: {
     1: [
-      {type:"listen", stem:"Listen and choose the sentence that best describes the scene: A woman is sitting at a desk, typing on a laptop, with several documents beside her.", options:["She is opening a window.","She is working at a computer.","She is carrying a suitcase.","She is speaking to a customer."], a:1, explain:"The woman is working at a computer."},
-      {type:"listen", stem:"A man is placing boxes on a shelf in a warehouse.", options:["He is stacking some boxes.","He is driving a truck.","He is reading a menu.","He is closing a gate."], a:0, explain:"He is stacking boxes on a shelf."}
+      {type:"listen", image:"https://images.pexels.com/photos/7112/woman-typing-writing-windows.jpg?auto=compress&cs=tinysrgb&w=1200", alt:"A woman typing on a laptop with documents on a desk", audio:"A. She is opening a cabinet. B. She is typing on a laptop. C. She is carrying a suitcase. D. She is talking on a telephone.", options:["A","B","C","D"], audioChoices:true, narratorGender:"female", accent:"en-US", a:1, explain:"Statement B is correct: She is typing on a laptop."},
+      {type:"listen", image:"https://images.pexels.com/photos/7019212/pexels-photo-7019212.jpeg?auto=compress&cs=tinysrgb&w=1200", alt:"A worker placing a cardboard box on a warehouse shelf", audio:"A. A package is being placed on a shelf. B. A truck is being unloaded. C. The shelves are completely empty. D. A box is being opened on the floor.", options:["A","B","C","D"], audioChoices:true, narratorGender:"male", accent:"en-GB", a:0, explain:"Statement A is correct: A package is being placed on a shelf."},
+      {type:"listen", image:"https://images.pexels.com/photos/9034221/pexels-photo-9034221.jpeg?auto=compress&cs=tinysrgb&w=1200", alt:"A woman presenting graphs to people in a meeting room", audio:"A. The audience is leaving the room. B. A woman is giving a presentation. C. The board is being taken down. D. Everyone is looking out a window.", options:["A","B","C","D"], audioChoices:true, narratorGender:"female", accent:"en-AU", a:1, explain:"Statement B is correct: A woman is giving a presentation."}
     ],
     2: [
-      {type:"listen", stem:"When will the new software be installed?", options:["In the IT department.","Next Monday morning.","Yes, it works well."], a:1, explain:"A 'when' question needs a time response."},
-      {type:"listen", stem:"Could you help me prepare the meeting room?", options:["Sure, I'll do it now.","The room is on the second floor.","It lasted one hour."], a:0, explain:"The best response accepts the request."}
+      {type:"listen", audio:"When will the new software be installed? A. In the IT department. B. Next Monday morning. C. Yes, it works well.", options:["A","B","C"], audioChoices:true, a:1, explain:"Response B answers a when-question with a time."},
+      {type:"listen", audio:"Could you help me prepare the meeting room? A. Sure, I will do it now. B. The room is on the second floor. C. It lasted one hour.", options:["A","B","C"], audioChoices:true, a:0, explain:"Response A appropriately accepts the request."},
+      {type:"listen", audio:"Why was the shipment delayed? A. Because of heavy rain. B. At the loading dock. C. About fifty boxes.", options:["A","B","C"], audioChoices:true, a:0, explain:"Response A gives a reason for the delay."}
     ],
     3: [
-      {type:"listen", stem:"Man: Did you finish the expense report? Woman: Almost. I just need the manager's signature. Man: He'll be back after lunch.", q:"What does the woman still need?", options:["A receipt","A signature","A new form","A meeting room"], a:1, explain:"She needs the manager's signature."}
+      {type:"listen", audio:"Man: Did you finish the expense report? Woman: Almost. I just need the manager's signature. Man: He will be back after lunch.", q:"What does the woman still need?", options:["A receipt","A signature","A new form","A meeting room"], a:1, explain:"She says she still needs the manager's signature."},
+      {type:"listen", audio:"Woman: The client meeting has been moved to Conference Room B. Man: Has everyone received the update? Woman: Not yet. I will send a message now.", q:"What will the woman probably do next?", options:["Reserve another room","Send an update","Call the client","Print the agenda"], a:1, explain:"She says she will send a message now."}
     ],
     4: [
-      {type:"listen", stem:"Attention passengers. The 4:20 train to Riverside is delayed by approximately 25 minutes because of heavy rain. Please remain in the waiting area for further updates.", q:"Why is the train delayed?", options:["A mechanical problem","Heavy rain","A staff meeting","Track maintenance"], a:1, explain:"The announcement says heavy rain caused the delay."}
+      {type:"listen", audio:"Attention passengers. The four twenty train to Riverside is delayed by approximately twenty-five minutes because of heavy rain. Please remain in the waiting area for further updates.", narratorGender:"female", accent:"en-GB", q:"Why is the train delayed?", options:["A mechanical problem","Heavy rain","A staff meeting","Track maintenance"], a:1, explain:"The announcement says heavy rain caused the delay."},
+      {type:"listen", audio:"Welcome to the City Design Museum. The second-floor gallery is temporarily closed while a new exhibition is installed. Guided tours will begin in the lobby at eleven and two.", narratorGender:"male", accent:"en-AU", q:"Why is the second-floor gallery closed?", options:["It is being cleaned","A new exhibition is being installed","Tickets are sold out","A private event is taking place"], a:1, explain:"A new exhibition is being installed."}
     ],
     5: [
       {type:"read", stem:"All employees are required ___ the safety training by Friday.", options:["complete","to complete","completed","completing"], a:1, explain:"Required to + verb."},
@@ -1016,7 +1043,7 @@ const PLAN = [
 ];
 
 const defaultState = {
-  version: 2,
+  version: 4,
   name: "Bee",
   studyLevel: "B1",
   startDate: todayKey(),
@@ -1091,10 +1118,148 @@ function similarity(a,b){
   for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
   return Math.round((1-dp[m][n]/Math.max(m,n))*100);
 }
-function speak(text, slow=false){
-  if(!('speechSynthesis' in window)){ toast('อุปกรณ์นี้ไม่รองรับเสียงสังเคราะห์'); return; }
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text); u.lang=state.accent; u.rate=slow?.72:.94; u.pitch=1; speechSynthesis.speak(u);
+let availableSpeechVoices=[];
+let speechRunId=0;
+let toeicAudioPlaying=false;
+let toeicAudioGroup='';
+
+const FEMALE_VOICE_HINTS=['aria','jenny','michelle','ana','zira','sonia','libby','hazel','susan','natasha','annette','carly','joanne','neerja','swara','heera','samantha','karen','moira','tessa','victoria','veena','fiona','alice','emma','amy','ava','clara','jane','sara','emily','lauren','nancy','amber','ashley','cora','elizabeth','monica','phoebe','lily','jessica','olivia','mia','harper','bella','female'];
+const MALE_VOICE_HINTS=['guy','davis','tony','jason','brandon','christopher','eric','roger','steffan','ryan','george','thomas','william','darren','neil','connor','rishi','prabhat','david','mark','alex','daniel','fred','oliver','ralph','andrew','brian','ethan','liam','noah','jack','james','henry','arthur','male'];
+const TOEIC_ACCENTS=['en-US','en-GB','en-AU'];
+
+function refreshSpeechVoices(){
+  if(!('speechSynthesis' in window))return [];
+  availableSpeechVoices=window.speechSynthesis.getVoices()||[];
+  updateToeicVoiceStatus();
+  return availableSpeechVoices;
+}
+if('speechSynthesis' in window){
+  refreshSpeechVoices();
+  window.speechSynthesis.onvoiceschanged=refreshSpeechVoices;
+  setTimeout(refreshSpeechVoices,250);
+  setTimeout(refreshSpeechVoices,1000);
+}
+function stableHash(value=''){
+  let h=0;for(let i=0;i<value.length;i++)h=((h<<5)-h+value.charCodeAt(i))|0;return Math.abs(h);
+}
+function voiceHasHint(name,hints){name=(name||'').toLowerCase();return hints.some(h=>name.includes(h));}
+function normalizedAccent(accent){return TOEIC_ACCENTS.includes(accent)?accent:(state.accent||'en-US');}
+function voiceScore(v,gender,accent){
+  const name=(v.name||'').toLowerCase(),lang=(v.lang||'').toLowerCase(),target=normalizedAccent(accent).toLowerCase();
+  let score=0;
+  if(lang===target)score+=90;else if(lang.slice(0,2)==='en')score+=25;
+  if(voiceHasHint(name,gender==='male'?MALE_VOICE_HINTS:FEMALE_VOICE_HINTS))score+=75;
+  if(voiceHasHint(name,gender==='male'?FEMALE_VOICE_HINTS:MALE_VOICE_HINTS))score-=85;
+  if(/natural|neural|online/.test(name))score+=30;
+  if(/microsoft|google|apple/.test(name))score+=12;
+  if(v.default)score+=3;
+  return score;
+}
+function chooseSpeechVoice(gender='female',accent='en-US',avoidName=''){
+  const loaded=availableSpeechVoices.length?availableSpeechVoices:(window.speechSynthesis?.getVoices?.()||[]);
+  if(loaded.length&&!availableSpeechVoices.length)availableSpeechVoices=loaded;
+  if(!loaded.length)return null;
+  const english=loaded.filter(v=>(v.lang||'').toLowerCase().startsWith('en'));
+  const pool=english.length?english:loaded;
+  const ranked=[...pool].sort((a,b)=>voiceScore(b,gender,accent)-voiceScore(a,gender,accent));
+  return ranked.find(v=>v.name!==avoidName)||ranked[0]||null;
+}
+function updateToeicVoiceStatus(){
+  const el=document.getElementById('toeicVoiceStatus');if(!el)return;
+  if(!('speechSynthesis' in window)){el.className='voice-status fallback';el.textContent='อุปกรณ์นี้ไม่รองรับระบบเสียงสังเคราะห์';return;}
+  const female=chooseSpeechVoice('female','en-US');
+  const male=chooseSpeechVoice('male','en-US',female?.name||'');
+  if(female&&male&&female.name!==male.name){
+    const natural=/natural|neural|online/i.test((female.name||'')+' '+(male.name||''));
+    el.className='voice-status '+(natural?'ready':'fallback');
+    el.textContent=`พร้อมใช้งาน: หญิง ${female.name} • ชาย ${male.name}${natural?' • Natural/Online voice':''}`;
+  }else if(availableSpeechVoices.length){
+    el.className='voice-status fallback';el.textContent='พบเสียงภาษาอังกฤษ แต่ระบบอาจใช้เสียงชาย–หญิงได้ไม่ครบ แนะนำ Microsoft Edge บน Windows';
+  }else{
+    el.className='voice-status';el.textContent='กำลังโหลดรายการเสียงภาษาอังกฤษ…';
+  }
+}
+function speakSegments(segments,{slow=false,onStart=null,onEnd=null}={}){
+  if(!('speechSynthesis' in window)){toast('อุปกรณ์นี้ไม่รองรับเสียงสังเคราะห์');onEnd?.();return;}
+  const run=++speechRunId;window.speechSynthesis.cancel();refreshSpeechVoices();
+  const queue=(segments||[]).filter(x=>x&&String(x.text||'').trim());
+  if(!queue.length){onEnd?.();return;}
+  let index=0;const chosenByGender={};onStart?.();
+  const next=()=>{
+    if(run!==speechRunId)return;
+    if(index>=queue.length){onEnd?.();return;}
+    const seg=queue[index++],u=new SpeechSynthesisUtterance(String(seg.text).trim());
+    const gender=seg.gender||'female',accent=normalizedAccent(seg.accent||state.accent||'en-US');
+    u.lang=accent;u.rate=seg.rate??(slow ? 0.76 : 0.91);u.pitch=seg.pitch??(gender==='male' ? 0.94 : 1.03);u.volume=1;
+    const opposite=gender==='male'?'female':'male',avoid=seg.avoidVoice||chosenByGender[opposite]?.name||'';
+    const voice=chooseSpeechVoice(gender,accent,avoid);if(voice){u.voice=voice;chosenByGender[gender]=voice;}
+    u.onend=()=>setTimeout(next,seg.pauseAfter??280);
+    u.onerror=()=>setTimeout(next,120);
+    window.speechSynthesis.speak(u);
+  };
+  setTimeout(next,80);
+}
+function speak(text,slow=false){
+  speakSegments([{text,gender:'female',accent:state.accent||'en-US'}],{slow});
+}
+function parseLetteredChoices(text){
+  const out=[];const re=/([A-D])\.\s*([\s\S]*?)(?=\s+[A-D]\.\s*|$)/g;let m;
+  while((m=re.exec(text||'')))out.push({letter:m[1],text:m[2].trim()});
+  return out;
+}
+function toeicAccent(seed,index=0){return TOEIC_ACCENTS[(stableHash(String(seed))+index)%TOEIC_ACCENTS.length];}
+function buildToeicAudioSegments(q){
+  const part=Number(q.part||0),audio=String(q.audio||q.stem||'').trim(),seed=q.groupId||q.uid||audio.slice(0,30);
+  const questionNumber=q.number?Number(q.number):null;
+  if(part===1){
+    const choices=parseLetteredChoices(audio),gender=q.narratorGender||((stableHash(seed)%2)?'male':'female'),accent=q.accent||toeicAccent(seed);
+    const segments=questionNumber?[{text:`Number ${questionNumber}.`,gender:'female',accent:'en-US',rate:.9,pauseAfter:360}]:[];
+    if(choices.length)choices.forEach(x=>segments.push({text:`${x.letter}. ${x.text}`,gender,accent,rate:.9,pauseAfter:430}));
+    else segments.push({text:audio,gender,accent,rate:.9});
+    return segments;
+  }
+  if(part===2){
+    const firstChoice=audio.search(/\s+A\.\s*/i),prompt=firstChoice>=0?audio.slice(0,firstChoice).trim():audio,choices=firstChoice>=0?parseLetteredChoices(audio.slice(firstChoice)):[];
+    const promptGender=(stableHash(seed)%2)?'male':'female',responseGender=promptGender==='male'?'female':'male';
+    const segments=questionNumber?[{text:`Number ${questionNumber}.`,gender:'female',accent:'en-US',rate:.9,pauseAfter:260}]:[];
+    segments.push({text:prompt,gender:promptGender,accent:toeicAccent(seed,0),rate:.92,pauseAfter:520});
+    choices.forEach((x,i)=>segments.push({text:`${x.letter}. ${x.text}`,gender:i%2?promptGender:responseGender,accent:toeicAccent(seed,i+1),rate:.91,pauseAfter:360}));
+    return segments;
+  }
+  if(part===3){
+    const questions=(q.groupQuestions||[]).length?q.groupQuestions:(q.q?[{number:q.number,q:q.q}]:[]),segments=[];
+    if(questions.length>1){
+      const first=questions[0].number,last=questions[questions.length-1].number;
+      segments.push({text:`Questions ${first} through ${last} refer to the following conversation.`,gender:'female',accent:'en-US',rate:.9,pauseAfter:480});
+    }
+    const re=/((?:Man|Woman)(?:\s*\d+)?):\s*([\s\S]*?)(?=(?:Man|Woman)(?:\s*\d+)?:|$)/g;let m;
+    while((m=re.exec(audio))){const label=m[1],gender=/^Man/i.test(label)?'male':'female';segments.push({text:m[2].trim(),gender,accent:toeicAccent(seed+label),rate:.92,pauseAfter:300});}
+    if(!segments.some(x=>!/^Questions /.test(x.text)))segments.push({text:audio,gender:'female',accent:toeicAccent(seed),rate:.92,pauseAfter:420});
+    questions.forEach((item,i)=>segments.push({text:`Question ${item.number||i+1}. ${item.q}`,gender:'female',accent:'en-US',rate:.9,pauseAfter:420}));
+    return segments;
+  }
+  if(part===4){
+    const gender=q.narratorGender||((stableHash(seed)%2)?'male':'female'),questions=(q.groupQuestions||[]).length?q.groupQuestions:(q.q?[{number:q.number,q:q.q}]:[]),segments=[];
+    if(questions.length>1){
+      const first=questions[0].number,last=questions[questions.length-1].number;
+      segments.push({text:`Questions ${first} through ${last} refer to the following talk.`,gender:'female',accent:'en-US',rate:.9,pauseAfter:480});
+    }
+    segments.push({text:audio,gender,accent:q.accent||toeicAccent(seed),rate:.92,pauseAfter:520});
+    questions.forEach((item,i)=>segments.push({text:`Question ${item.number||i+1}. ${item.q}`,gender:gender==='male'?'female':'male',accent:'en-US',rate:.9,pauseAfter:420}));
+    return segments;
+  }
+  return [{text:audio,gender:'female',accent:state.accent||'en-US',rate:.92}];
+}
+function playToeicStyleAudio(q,{onStart=null,onEnd=null}={}){
+  const segments=buildToeicAudioSegments(q);speakSegments(segments,{onStart,onEnd});
+}
+function previewToeicVoices(){
+  const female=chooseSpeechVoice('female','en-US'),male=chooseSpeechVoice('male','en-GB',female?.name||'');
+  speakSegments([
+    {text:'Good morning. The listening test will begin now.',gender:'female',accent:'en-US',rate:.91,pauseAfter:450},
+    {text:'Please adjust your volume before you start the test.',gender:'male',accent:'en-GB',rate:.91,pauseAfter:220}
+  ],{onEnd:()=>toast('ทดสอบเสียงชาย–หญิงเรียบร้อย')});
+  updateToeicVoiceStatus();
 }
 function navSetup(){
   document.querySelectorAll('[data-section]').forEach(btn=>btn.addEventListener('click',()=>goSection(btn.dataset.section)));
@@ -1118,7 +1283,7 @@ function renderAll(){
   document.getElementById('wordsLearned').textContent=state.words||0;
   document.getElementById('speakingMins').textContent=state.speakingMins||0;
   document.getElementById('targetDateText').textContent='เป้าหมายครบ 180 วัน: '+fmtDate(targetDate());
-  renderLevelSelectors(); renderMissions(); renderPlan(); renderSkills(); renderSettings(); renderToeicStats(); renderToeicHistory();
+  renderLevelSelectors(); renderMissions(); renderPlan(); renderSkills(); renderSettings(); renderToeicStats(); renderToeicHistory(); updateToeicVoiceStatus();
 }
 
 function levelSkillData(skill){
@@ -1290,10 +1455,16 @@ function finishTest(total){ clearInterval(testTimer);const pct=Math.round(testSc
 function renderToeicButtons(){ document.getElementById('toeicPartButtons').innerHTML=[1,2,3,4,5,6,7].map(n=>`<button class="${n===toeicPart?'active':''}" onclick="selectToeicPart(${n})">Part ${n}</button>`).join(''); }
 function selectToeicPart(n){toeicPart=n;toeicIndex=0;renderToeicButtons();renderToeicQuestion();}
 function renderToeicQuestion(){
-  const arr=DATA.toeic[toeicPart],q=arr[toeicIndex%arr.length], isListen=q.type==='listen';
-  document.getElementById('toeicPractice').innerHTML=`<div class="level-chip">TOEIC Part ${toeicPart}</div><h4>${isListen?'Listening':'Reading'} Practice</h4>${q.passage?`<div class="question-box passage">${q.passage}</div>`:''}<div class="question-box"><div class="prompt">${q.q||q.stem}</div>${isListen?`<button class="btn btn-secondary" style="margin-top:12px" onclick="playToeicAudio()">▶ Play audio</button>`:''}<div class="option-list">${q.options.map((o,i)=>`<button class="option" onclick="answerToeic(${i},this)">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div><div class="feedback" id="toeicFeedback"></div></div><button class="btn btn-ghost" onclick="nextToeic()">ข้อถัดไป</button>`;
+  const arr=DATA.toeic[toeicPart],q=arr[toeicIndex%arr.length],isListen=q.type==='listen';
+  const photo=q.image?`<div class="practice-photo"><img src="${q.image}" alt="${q.alt||'TOEIC Part 1 practice photograph'}" loading="eager" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=&quot;photo-fallback&quot; style=&quot;display:flex&quot;><strong>ไม่สามารถโหลดภาพได้</strong><span>กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้าเว็บ</span></div>'"></div>`:'';
+  const prompt=q.q||(toeicPart===1?'Which statement best describes the photograph?':toeicPart===2?'Choose the best response.':q.stem);
+  const options=q.options.map((o,i)=>{const letter=String.fromCharCode(65+i),label=q.audioChoices?(toeicPart===1?`Statement ${letter}`:`Response ${letter}`):`${letter}. ${o}`;return `<button class="option" onclick="answerToeic(${i},this)">${label}</button>`;}).join('');
+  document.getElementById('toeicPractice').innerHTML=`<div class="level-chip">TOEIC Part ${toeicPart}</div><h4>${isListen?'Listening':'Reading'} Practice</h4>${photo}${q.passage?`<div class="question-box passage">${q.passage}</div>`:''}<div class="question-box"><div class="prompt">${prompt}</div>${isListen?`<button class="btn btn-secondary" style="margin-top:12px" onclick="playToeicAudio()">▶ Play TOEIC-style audio</button>`:''}<div class="option-list">${options}</div><div class="feedback" id="toeicFeedback"></div></div><button class="btn btn-ghost" onclick="nextToeic()">ข้อถัดไป</button>`;
 }
-function playToeicAudio(){ const q=DATA.toeic[toeicPart][toeicIndex%DATA.toeic[toeicPart].length]; speak(q.stem,false); }
+function playToeicAudio(){
+  const q=DATA.toeic[toeicPart][toeicIndex%DATA.toeic[toeicPart].length];
+  playToeicStyleAudio({...q,part:toeicPart,groupId:`practice-${toeicPart}-${toeicIndex}`});
+}
 function answerToeic(i,btn){ const q=DATA.toeic[toeicPart][toeicIndex%DATA.toeic[toeicPart].length],all=[...document.querySelectorAll('#toeicPractice .option')];all.forEach(b=>b.disabled=true);state.toeic.total++;if(i===q.a){state.toeic.correct++;btn.classList.add('correct');document.getElementById('toeicFeedback').className='feedback good';document.getElementById('toeicFeedback').textContent='Correct! '+q.explain;addXP(18,null,4);}else{btn.classList.add('wrong');all[q.a].classList.add('correct');document.getElementById('toeicFeedback').className='feedback bad';document.getElementById('toeicFeedback').textContent=q.explain;addXP(5,null,2);}saveState(); }
 function nextToeic(){toeicIndex++;renderToeicQuestion();}
 function renderToeicStats(){
@@ -1315,12 +1486,12 @@ const TOEIC_EXAM_MODES = {
 function audioSet(part,id,audio,items){return items.map((x,i)=>({...x,part,groupId:`${part}-${id}`,audio,explain:x.explain||''}));}
 const TOEIC_EXAM_BANK = {
   1:[
-    {visual:'<span class="scene-emoji">👩‍💻</span><b>Office workstation</b><span class="scene-caption">A woman is using a laptop beside several documents.</span>',audio:'A. She is opening a window. B. She is typing on a laptop. C. She is carrying a suitcase. D. She is cleaning the floor.',options:['A','B','C','D'],a:1,audioChoices:true},
-    {visual:'<span class="scene-emoji">📦🧑‍🏭</span><b>Warehouse aisle</b><span class="scene-caption">A worker is placing boxes on a shelf.</span>',audio:'A. He is stacking some boxes. B. He is driving a truck. C. He is reading a menu. D. He is closing a gate.',options:['A','B','C','D'],a:0,audioChoices:true},
-    {visual:'<span class="scene-emoji">☕👥</span><b>Café counter</b><span class="scene-caption">Two customers are waiting while a server prepares drinks.</span>',audio:'A. The customers are leaving the building. B. Some drinks are being prepared. C. The tables are being moved outside. D. A menu is being printed.',options:['A','B','C','D'],a:1,audioChoices:true},
-    {visual:'<span class="scene-emoji">🚆🧳</span><b>Train platform</b><span class="scene-caption">Passengers with luggage are standing near a train.</span>',audio:'A. Passengers are waiting beside a train. B. The luggage is being sold. C. The platform is completely empty. D. A road is being repaired.',options:['A','B','C','D'],a:0,audioChoices:true},
-    {visual:'<span class="scene-emoji">🧑‍💼📊</span><b>Meeting room</b><span class="scene-caption">A presenter is pointing at a chart while colleagues watch.</span>',audio:'A. The screen has been turned off. B. A presentation is taking place. C. Everyone is leaving the room. D. Some chairs are being repaired.',options:['A','B','C','D'],a:1,audioChoices:true},
-    {visual:'<span class="scene-emoji">🌳🪑</span><b>Public park</b><span class="scene-caption">Several people are sitting on benches near a walking path.</span>',audio:'A. People are seated in a park. B. A building is being demolished. C. The path is covered with snow. D. Everyone is riding a bicycle.',options:['A','B','C','D'],a:0,audioChoices:true}
+    {image:'https://images.pexels.com/photos/7112/woman-typing-writing-windows.jpg?auto=compress&cs=tinysrgb&w=1400',alt:'A woman typing on a laptop with documents and a phone on the desk',fallback:'Office workstation',audio:'A. She is opening a cabinet. B. She is typing on a laptop. C. She is carrying a suitcase. D. She is talking on a telephone.',options:['A','B','C','D'],a:1,audioChoices:true,narratorGender:'female',accent:'en-US'},
+    {image:'https://images.pexels.com/photos/7019212/pexels-photo-7019212.jpeg?auto=compress&cs=tinysrgb&w=1400',alt:'A worker placing a cardboard box on a warehouse shelf',fallback:'Warehouse shelf',audio:'A. A package is being placed on a shelf. B. A truck is being unloaded. C. The shelves are completely empty. D. A box is being opened on the floor.',options:['A','B','C','D'],a:0,audioChoices:true,narratorGender:'male',accent:'en-GB'},
+    {image:'https://images.pexels.com/photos/34954240/pexels-photo-34954240.jpeg?auto=compress&cs=tinysrgb&w=1400',alt:'Two baristas working behind a modern cafe counter',fallback:'Cafe counter',audio:'A. Some workers are standing behind a counter. B. The customers are carrying their drinks outside. C. All of the equipment has been covered. D. A table is being moved into the cafe.',options:['A','B','C','D'],a:0,audioChoices:true,narratorGender:'female',accent:'en-AU'},
+    {image:'https://images.pexels.com/photos/17092457/pexels-photo-17092457.jpeg?auto=compress&cs=tinysrgb&w=1400',alt:'Travelers waiting with luggage on a train station platform',fallback:'Train station platform',audio:'A. Some travelers are waiting on a station platform. B. The luggage is being loaded into a car. C. The platform is completely empty. D. Several people are repairing the roof.',options:['A','B','C','D'],a:0,audioChoices:true,narratorGender:'male',accent:'en-US'},
+    {image:'https://images.pexels.com/photos/9034221/pexels-photo-9034221.jpeg?auto=compress&cs=tinysrgb&w=1400',alt:'A woman presenting graphs to an audience in a meeting room',fallback:'Business presentation',audio:'A. The audience is leaving the room. B. A woman is giving a presentation. C. The board is being taken down. D. Everyone is looking out a window.',options:['A','B','C','D'],a:1,audioChoices:true,narratorGender:'female',accent:'en-GB'},
+    {image:'https://images.pexels.com/photos/20728214/pexels-photo-20728214.jpeg?auto=compress&cs=tinysrgb&w=1400',alt:'People sitting beside a walking path in a park',fallback:'Public park',audio:'A. Some people are sitting beside a path. B. A building is being demolished. C. The ground is covered with snow. D. Everyone is riding a bicycle.',options:['A','B','C','D'],a:0,audioChoices:true,narratorGender:'male',accent:'en-AU'}
   ],
   2:[
     {audio:'When will the new software be installed? A. In the IT department. B. Next Monday morning. C. Yes, it works well.',options:['A','B','C'],a:1,audioChoices:true},
@@ -1584,11 +1755,11 @@ function currentExamSection(){return currentExamSpec().sections[toeicExam.sectio
 function currentSectionIndexes(){const parts=currentExamSection().parts;return toeicExam.questions.map((q,i)=>parts.includes(q.part)?i:-1).filter(i=>i>=0);}
 function showToeicInstructions(mode){
   const spec=TOEIC_EXAM_MODES[mode],total=Object.values(spec.counts).reduce((a,b)=>a+b,0),mins=spec.sections.reduce((a,b)=>a+b.seconds,0)/60;
-  return confirm(`${spec.label}\n\nจำนวน ${total} ข้อ • ${mins} นาที\n- เวลานับถอยหลังและส่งอัตโนมัติเมื่อหมดเวลา\n- Listening เปิดเสียงได้ครั้งเดียวต่อชุด\n- ไม่มีเฉลยระหว่างสอบ\n- สามารถปักธงข้อที่ต้องการกลับมาตรวจ\n\nกด OK เพื่อเริ่มทันที`);
+  return confirm(`${spec.label}\n\nจำนวน ${total} ข้อ • ${mins} นาที\n- เวลานับถอยหลังและส่งอัตโนมัติเมื่อหมดเวลา\n- Listening เปิดเสียงได้ครั้งเดียวต่อชุด\n- แยกเสียงชาย–หญิงและสลับสำเนียงตามเสียงที่อุปกรณ์รองรับ\n- ไม่มีเฉลยระหว่างสอบ\n- สามารถปักธงข้อที่ต้องการกลับมาตรวจ\n\nควรทดสอบเสียงก่อนเริ่ม และใช้ Microsoft Edge/Chrome เพื่อคุณภาพเสียงที่ดีที่สุด\n\nกด OK เพื่อเริ่มทันที`);
 }
 function startToeicExam(mode){
   if(!showToeicInstructions(mode))return;
-  clearInterval(toeicExam.timer);window.speechSynthesis?.cancel?.();
+  clearInterval(toeicExam.timer);window.speechSynthesis?.cancel?.();toeicAudioPlaying=false;toeicAudioGroup='';
   toeicExam={active:true,mode,questions:buildToeicQuestions(mode),answers:{},flagged:{},playedAudio:{},currentIndex:0,sectionIndex:0,sectionEndAt:0,timer:null,result:null,startedAt:Date.now(),elapsedBeforeSection:0};
   document.body.classList.add('toeic-exam-active');
   document.getElementById('toeicLobby').classList.add('hidden');document.getElementById('toeicExamShell').classList.remove('hidden');
@@ -1613,14 +1784,14 @@ function renderToeicExam(){
 function renderToeicExamQuestion(q,pos,indexes){
   const selected=toeicExam.answers[q.uid],isListening=q.part<=4,played=!!toeicExam.playedAudio[q.groupId];
   let body='';
-  if(q.part===1)body=`<div class="exam-directions">Look at the picture and listen to four statements. Choose the statement that best describes the picture.</div><div class="exam-scene">${q.visual}</div>`;
+  if(q.part===1)body=`<div class="exam-directions">Look at the picture and listen to four statements. Choose the statement that best describes the picture.</div><div class="exam-scene"><img src="${q.image}" alt="${q.alt||'TOEIC Part 1 photograph'}" loading="eager" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="photo-fallback"><strong>${q.fallback||'Practice photograph'}</strong><span>ไม่สามารถโหลดภาพได้ กรุณาตรวจสอบอินเทอร์เน็ต</span></div></div>`;
   else if(q.part===2)body=`<div class="exam-directions">Listen to a question or statement and three responses. Choose the best response. The text is hidden to simulate the listening test.</div>`;
   else if(q.part===3||q.part===4){const nums=toeicExam.questions.filter(x=>x.groupId===q.groupId).map(x=>x.number);body=`<div class="exam-directions">Questions ${Math.min(...nums)}–${Math.max(...nums)} refer to the same ${q.part===3?'conversation':'talk'}. The recording can be played once.</div><h3>${q.q}</h3>`;}
   else if(q.part===5)body=`<div class="exam-directions">Choose the word or phrase that best completes the sentence.</div><h3>${q.stem}</h3>`;
   else body=`<div class="exam-directions">Read the text and choose the best answer.</div><div class="question-box passage">${q.passage}</div><h3>${q.q}</h3>`;
-  const opts=q.options.map((o,i)=>`<button class="exam-option ${selected===i?'selected':''}" onclick="selectToeicExamAnswer(${i})"><span class="letter">${String.fromCharCode(65+i)}</span><span>${q.audioChoices?'Choose this response':o}</span></button>`).join('');
-  const groupPlayed=isListening&&played;
-  document.getElementById('toeicExamQuestion').innerHTML=`<div class="exam-question-number">Question ${q.number} • Part ${q.part}</div>${body}${isListening?`<div class="exam-audio-note ${groupPlayed?'played':''}">${groupPlayed?'🔒 Audio already played':'🔊 Audio will play once. Make sure your volume is on.'}</div>`:''}<div class="exam-options">${opts}</div><div class="exam-actions"><div class="control-row"><button class="btn btn-ghost" onclick="moveToeicExam(-1)" ${pos===0?'disabled':''}>← ก่อนหน้า</button><button class="btn btn-secondary" onclick="toggleToeicFlag()">${toeicExam.flagged[q.uid]?'🚩 ยกเลิกธง':'⚑ ปักธง'}</button>${isListening?`<button class="btn btn-secondary" onclick="playToeicExamAudio()" ${groupPlayed?'disabled':''}>${groupPlayed?'เล่นแล้ว':'▶ เล่นเสียง'}</button>`:''}</div><button class="btn btn-primary" onclick="moveToeicExam(1)">${pos===indexes.length-1?'ตรวจคำตอบส่วนนี้':'ข้อถัดไป →'}</button></div>`;
+  const opts=q.options.map((o,i)=>{const letter=String.fromCharCode(65+i),hiddenLabel=q.part===1?`Statement ${letter}`:`Response ${letter}`;return `<button class="exam-option ${selected===i?'selected':''}" onclick="selectToeicExamAnswer(${i})"><span class="letter">${letter}</span><span>${q.audioChoices?hiddenLabel:o}</span></button>`;}).join('');
+  const groupPlayed=isListening&&played,audioNow=toeicAudioPlaying&&toeicAudioGroup===q.groupId;
+  document.getElementById('toeicExamQuestion').innerHTML=`<div class="exam-question-number">Question ${q.number} • Part ${q.part}</div>${body}${isListening?`<div class="exam-audio-note ${groupPlayed&&!audioNow?'played':''}">${audioNow?'🔊 กำลังเล่นเสียงชาย–หญิง…':groupPlayed?'🔒 Audio already played':'🔊 Audio will play once. Make sure your volume is on.'}</div>`:''}<div class="exam-options">${opts}</div><div class="exam-actions"><div class="control-row"><button class="btn btn-ghost" onclick="moveToeicExam(-1)" ${pos===0||audioNow?'disabled':''}>← ก่อนหน้า</button><button class="btn btn-secondary" onclick="toggleToeicFlag()">${toeicExam.flagged[q.uid]?'🚩 ยกเลิกธง':'⚑ ปักธง'}</button>${isListening?`<button class="btn btn-secondary" onclick="playToeicExamAudio()" ${groupPlayed?'disabled':''}>${audioNow?'กำลังเล่น…':groupPlayed?'เล่นแล้ว':'▶ เล่นเสียง'}</button>`:''}</div><button class="btn btn-primary" onclick="moveToeicExam(1)" ${audioNow?'disabled':''}>${pos===indexes.length-1?'ตรวจคำตอบส่วนนี้':'ข้อถัดไป →'}</button></div>`;
   if(isListening&&!played)setTimeout(()=>{if(toeicExam.active&&toeicExam.questions[toeicExam.currentIndex].uid===q.uid)playToeicExamAudio();},420);
 }
 function renderToeicAnswerGrid(indexes){
@@ -1632,27 +1803,34 @@ function renderToeicAnswerGrid(indexes){
 }
 function selectToeicExamAnswer(i){const q=toeicExam.questions[toeicExam.currentIndex];toeicExam.answers[q.uid]=i;renderToeicExam();}
 function toggleToeicFlag(){const q=toeicExam.questions[toeicExam.currentIndex];toeicExam.flagged[q.uid]=!toeicExam.flagged[q.uid];renderToeicExam();}
-function goToeicExamQuestion(i){if(!toeicExam.active||!currentExamSection().parts.includes(toeicExam.questions[i].part))return;toeicExam.currentIndex=i;renderToeicExam();}
+function goToeicExamQuestion(i){
+  if(!toeicExam.active||!currentExamSection().parts.includes(toeicExam.questions[i].part))return;
+  if(toeicAudioPlaying){toast('กรุณารอให้เสียงจบก่อนเปลี่ยนข้อ');return;}
+  toeicExam.currentIndex=i;renderToeicExam();
+}
 function moveToeicExam(delta){
+  if(toeicAudioPlaying){toast('กรุณารอให้เสียงจบก่อนเปลี่ยนข้อ');return;}
   const indexes=currentSectionIndexes(),pos=indexes.indexOf(toeicExam.currentIndex);
   if(delta>0&&pos===indexes.length-1){finishToeicSection(true);return;}
   const next=clamp(pos+delta,0,indexes.length-1);toeicExam.currentIndex=indexes[next];renderToeicExam();
 }
 function playToeicExamAudio(){
-  if(!toeicExam.active)return;const q=toeicExam.questions[toeicExam.currentIndex];if(q.part>4||toeicExam.playedAudio[q.groupId])return;
-  toeicExam.playedAudio[q.groupId]=true;speak(q.audio,false);renderToeicExam();
+  if(!toeicExam.active)return;const q=toeicExam.questions[toeicExam.currentIndex];if(q.part>4||toeicExam.playedAudio[q.groupId]||toeicAudioPlaying)return;
+  toeicExam.playedAudio[q.groupId]=true;toeicAudioPlaying=true;toeicAudioGroup=q.groupId;renderToeicExam();
+  const groupQuestions=(q.part===3||q.part===4)?toeicExam.questions.filter(x=>x.groupId===q.groupId).map(x=>({number:x.number,q:x.q})):[];
+  playToeicStyleAudio({...q,groupQuestions},{onEnd:()=>{toeicAudioPlaying=false;toeicAudioGroup='';if(toeicExam.active)renderToeicExam();}});
 }
 function finishToeicSection(manual){
   if(!toeicExam.active)return;const indexes=currentSectionIndexes(),unanswered=indexes.filter(i=>toeicExam.answers[toeicExam.questions[i].uid]===undefined).length;
   if(manual&&!confirm(`ส่วนนี้ยังไม่ได้ตอบ ${unanswered} ข้อ\nต้องการส่งส่วนนี้หรือไม่?`))return;
-  clearInterval(toeicExam.timer);window.speechSynthesis?.cancel?.();
+  clearInterval(toeicExam.timer);window.speechSynthesis?.cancel?.();toeicAudioPlaying=false;toeicAudioGroup='';
   toeicExam.elapsedBeforeSection+=(Date.now()-toeicExam.sectionStartedAt)/1000;
   const nextSection=toeicExam.sectionIndex+1;
   if(nextSection<currentExamSpec().sections.length){toast('จบ Listening แล้ว เริ่ม Reading 75 นาทีทันที');startToeicSection(nextSection);}else submitToeicExam();
 }
 function scaledToeicScore(correct,total){if(!total)return null;return Math.max(5,Math.min(495,Math.round((5+(correct/total)*490)/5)*5));}
 function submitToeicExam(){
-  clearInterval(toeicExam.timer);window.speechSynthesis?.cancel?.();const qs=toeicExam.questions;let correct=0,answered=0,lCorrect=0,lTotal=0,rCorrect=0,rTotal=0;const parts={};
+  clearInterval(toeicExam.timer);window.speechSynthesis?.cancel?.();toeicAudioPlaying=false;toeicAudioGroup='';const qs=toeicExam.questions;let correct=0,answered=0,lCorrect=0,lTotal=0,rCorrect=0,rTotal=0;const parts={};
   qs.forEach(q=>{const ans=toeicExam.answers[q.uid],ok=ans===q.a;if(ans!==undefined)answered++;if(ok)correct++;if(!parts[q.part])parts[q.part]={correct:0,total:0};parts[q.part].total++;if(ok)parts[q.part].correct++;if(q.part<=4){lTotal++;if(ok)lCorrect++;}else{rTotal++;if(ok)rCorrect++;}});
   const listeningScore=scaledToeicScore(lCorrect,lTotal),readingScore=scaledToeicScore(rCorrect,rTotal),totalScore=(listeningScore||0)+(readingScore||0),elapsed=Math.round(toeicExam.elapsedBeforeSection||((Date.now()-toeicExam.startedAt)/1000));
   const result={date:todayKey(),label:currentExamSpec().label,mode:toeicExam.mode,totalScore,listeningScore,readingScore,correct,total:qs.length,answered,elapsed,parts};toeicExam.result=result;toeicExam.active=false;
@@ -1670,7 +1848,7 @@ function renderToeicResult(r){
 function quitToeicExam(){
   if(!toeicExam.active)return;
   if(!confirm('ยุติการสอบจำลองหรือไม่? คำตอบของครั้งนี้จะไม่ถูกบันทึก'))return;
-  clearInterval(toeicExam.timer);window.speechSynthesis?.cancel?.();toeicExam.active=false;
+  clearInterval(toeicExam.timer);window.speechSynthesis?.cancel?.();toeicAudioPlaying=false;toeicAudioGroup='';toeicExam.active=false;
   document.body.classList.remove('toeic-exam-active');
   document.getElementById('toeicExamShell').classList.add('hidden');document.getElementById('toeicLobby').classList.remove('hidden');
   requestAnimationFrame(()=>document.getElementById('toeic').scrollIntoView({block:'start',behavior:'smooth'}));

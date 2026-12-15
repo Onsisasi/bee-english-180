@@ -1,7 +1,7 @@
 {
-  "name": "Bee English 180 — B1-C2 + TOEIC Simulation",
+  "name": "Bee English 180 — B1-C2 + TOEIC Photo & Voice Simulation",
   "short_name": "Bee English",
-  "description": "แอปฝึกภาษาอังกฤษ B1-C2 ครบฟัง พูด อ่าน เขียน เกม แบบทดสอบ และ TOEIC Simulation แบบจับเวลา",
+  "description": "แอปฝึกภาษาอังกฤษ B1-C2 พร้อม TOEIC Simulation จับเวลา ภาพ Part 1 และเสียงชายหญิงหลายสำเนียง",
   "lang": "th",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,7 +10,17 @@
   "background_color": "#f6f7ff",
   "theme_color": "#5b4bdb",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
