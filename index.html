@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Bee English 180" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <title>Bee English 180 V8 | Expanded 4-Skill Course B1–C2 + TOEIC</title>
+  <title>Bee English 180 V9 | Complete Mobile Navigation B1–C2 + TOEIC</title>
   <style>
     :root {
       --bg: #f6f7ff;
@@ -58,10 +58,18 @@
     .brand small { color: var(--muted); display: block; margin-top: 2px; }
     .top-stats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .pill { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; font-weight: 700; box-shadow: 0 8px 20px rgba(52,44,130,.06); }
+    .mobile-utilities { display: none; }
+    .mobile-utilities button {
+      border: 1px solid var(--line); background: rgba(255,255,255,.92); color: var(--ink);
+      border-radius: 13px; padding: 10px 12px; font-size: 12px; font-weight: 850;
+      box-shadow: 0 7px 18px rgba(52,44,130,.06);
+    }
+    .mobile-utilities button.active { color: var(--primary); border-color: #cfc7ff; background: #f2efff; }
     .hero {
       display: grid; grid-template-columns: 1.35fr .85fr; gap: 18px; align-items: stretch;
       margin-top: 8px;
     }
+    body:not(.view-home) .hero { display: none; }
     .card { background: var(--card); border: 1px solid rgba(232,233,245,.85); border-radius: var(--radius); box-shadow: var(--shadow); }
     .hero-main {
       padding: 28px; overflow: hidden; position: relative;
@@ -397,7 +405,7 @@
       .top-stats .pill:nth-child(3) { display: none; }
       .hero-main { padding: 22px 18px; }
       .hero h2 { font-size: 34px; }
-      .nav { top: 0; margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; }
+      .nav { display: none; }
       .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
       .game-board { grid-template-columns: repeat(3, 1fr); }
       .toeic-parts { grid-template-columns: repeat(4, 1fr); }
@@ -422,14 +430,37 @@
       .profile-list { grid-template-columns: 1fr; }
       .profile-create-grid, .profile-auth-grid { grid-template-columns: 1fr; }
       .profile-create-grid .profile-create-action { grid-column: auto; }
-      .bottom-nav {
-        display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-        background: rgba(255,255,255,.96); border-top: 1px solid var(--line); backdrop-filter: blur(12px); padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+      .mobile-utilities {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%;
       }
-      .bottom-nav button { border: 0; background: transparent; color: var(--muted); font-size: 10px; font-weight: 800; padding: 5px 2px; }
-      .bottom-nav button span { display: block; font-size: 20px; margin-bottom: 2px; }
+      .bottom-nav {
+        display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+        background: rgba(255,255,255,.97); border-top: 1px solid var(--line);
+        backdrop-filter: blur(14px); padding: 5px 2px calc(5px + env(safe-area-inset-bottom));
+        box-shadow: 0 -10px 28px rgba(52,44,130,.08);
+      }
+      .bottom-nav button {
+        position: relative; min-width: 0; border: 0; background: transparent; color: var(--muted);
+        font-size: 8.5px; line-height: 1.05; font-weight: 850; padding: 5px 0 3px;
+        white-space: nowrap; overflow: hidden; text-overflow: clip;
+      }
+      .bottom-nav button::before {
+        content: ""; position: absolute; left: 22%; right: 22%; top: 0; height: 3px;
+        border-radius: 0 0 999px 999px; background: transparent;
+      }
+      .bottom-nav button span {
+        display: grid; place-items: center; width: 29px; height: 25px; margin: 0 auto 2px;
+        border-radius: 9px; font-size: 17px; line-height: 1;
+      }
       .bottom-nav button.active { color: var(--primary); }
-      .toast { bottom: 82px; width: calc(100% - 36px); text-align: center; }
+      .bottom-nav button.active::before { background: var(--primary); }
+      .bottom-nav button.active span { background: #eeeaff; }
+      .toast { bottom: 76px; width: calc(100% - 36px); text-align: center; }
+    }
+    @media (max-width: 360px) {
+      .bottom-nav button { font-size: 7.5px; }
+      .bottom-nav button span { width: 26px; height: 23px; font-size: 15px; }
     }
   
     .course-page { display: grid; gap: 16px; }
@@ -526,14 +557,14 @@
 
 </style>
 </head>
-<body>
+<body class="view-home">
 <div class="app">
   <header class="topbar">
     <div class="brand">
       <div class="logo">B</div>
       <div>
         <h1>Bee English 180</h1>
-        <small>หลักสูตร B1–C2 แบบ 4 ทักษะแยกหน้า • 32–40 ข้อต่อทักษะ • TOEIC Simulation</small>
+        <small>B1–C2 • 4 Skills • Games • TOEIC • Progress</small>
       </div>
     </div>
     <div class="top-stats">
@@ -545,6 +576,10 @@
       <div class="pill">🔥 <span id="streakTop">0</span> วัน</div>
       <div class="pill">⭐ <span id="xpTop">0</span> XP</div>
       <div class="pill">ระดับ <span id="levelTop">B1</span></div>
+    </div>
+    <div class="mobile-utilities" aria-label="เมนูเครื่องมือเพิ่มเติม">
+      <button type="button" data-section="tests">📝 แบบทดสอบ</button>
+      <button type="button" data-section="settings">⚙️ ตั้งค่า</button>
     </div>
   </header>
 
@@ -896,12 +931,15 @@
   </main>
 </div>
 
-<nav class="bottom-nav" id="bottomNav">
-  <button class="active" data-section="home"><span>🏠</span>หน้าหลัก</button>
-  <button data-section="listening"><span>🎧</span>ฟัง</button>
-  <button data-section="speaking"><span>🎤</span>พูด</button>
-  <button data-section="reading"><span>📖</span>อ่าน</button>
-  <button data-section="writing"><span>✍️</span>เขียน</button>
+<nav class="bottom-nav" id="bottomNav" aria-label="เมนูหลักบนมือถือ">
+  <button class="active" data-section="home" aria-label="หน้าหลัก"><span>🏠</span>Home</button>
+  <button data-section="listening" aria-label="ฝึกฟัง"><span>🎧</span>ฟัง</button>
+  <button data-section="speaking" aria-label="ฝึกพูด"><span>🎤</span>พูด</button>
+  <button data-section="reading" aria-label="ฝึกอ่าน"><span>📖</span>อ่าน</button>
+  <button data-section="writing" aria-label="ฝึกเขียนและแกรมมาร์"><span>✍️</span>เขียน</button>
+  <button data-section="games" aria-label="เกมภาษาอังกฤษ"><span>🎮</span>เกม</button>
+  <button data-section="toeic" aria-label="TOEIC"><span>🏆</span>TOEIC</button>
+  <button data-section="progress" aria-label="ความก้าวหน้า"><span>📈</span>ผลเรียน</button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -1240,7 +1278,7 @@ const PLAN = [
 ];
 
 const defaultState = {
-  version: 8,
+  version: 9,
   name: "Bee",
   studyLevel: "B1",
   startDate: todayKey(),
@@ -1277,13 +1315,13 @@ function profileStorageKey(id){ return PROFILE_DATA_PREFIX + id; }
 function normalizeProfileName(name){ return String(name||'').replace(/\s+/g,' ').trim(); }
 function cloneDefaultState(name='ผู้เรียน', level='B1'){
   const next=structuredClone(defaultState);
-  next.version=8; next.name=normalizeProfileName(name)||'ผู้เรียน'; next.studyLevel=LEVEL_INFO[level]?level:'B1'; next.startDate=todayKey();
+  next.version=9; next.name=normalizeProfileName(name)||'ผู้เรียน'; next.studyLevel=LEVEL_INFO[level]?level:'B1'; next.startDate=todayKey();
   return next;
 }
 function mergeState(saved={}){
   const base=structuredClone(defaultState);
   return {
-    ...base,...saved,version:8,
+    ...base,...saved,version:9,
     skills:{...base.skills,...(saved.skills||{})},
     courseProgress:{...(saved.courseProgress||{})},
     toeic:{...base.toeic,...(saved.toeic||{}),history:[...((saved.toeic||{}).history||[])]},
@@ -1432,7 +1470,7 @@ function copyLegacyProfiles(){
     for(const meta of profiles){
       let oldState={};
       try { oldState=JSON.parse(localStorage.getItem(LEGACY_PROFILE_DATA_PREFIX+meta.id)||'{}'); } catch(_){}
-      const migrated=mergeState(oldState);migrated.name=meta.name;migrated.version=8;
+      const migrated=mergeState(oldState);migrated.name=meta.name;migrated.version=9;
       try { localStorage.setItem(profileStorageKey(meta.id),JSON.stringify(migrated)); } catch(_){}
     }
     saveProfileIndex();
@@ -1442,7 +1480,7 @@ function copyLegacyProfiles(){
     const raw=localStorage.getItem('beeEnglish180');
     if(raw){
       const legacy=JSON.parse(raw),name=normalizeProfileName(legacy.name)||'Bee',id=makeProfileId(),now=new Date().toISOString();
-      const migrated=mergeState(legacy);migrated.name=name;migrated.version=8;
+      const migrated=mergeState(legacy);migrated.name=name;migrated.version=9;
       profiles=[{id,name,createdAt:now,lastUsedAt:now,pinSalt:'',pinHash:'',pinVersion:0}];
       localStorage.setItem(profileStorageKey(id),JSON.stringify(migrated));saveProfileIndex();
       return true;
@@ -1479,7 +1517,7 @@ function saveState(){
   if(!activeProfileId) return;
   const meta=getActiveProfile();
   if(meta){ state.name=meta.name; meta.lastUsedAt=new Date().toISOString(); }
-  state.version=8;
+  state.version=9;
   try { localStorage.setItem(profileStorageKey(activeProfileId),JSON.stringify(state)); } catch(_){ toast('ไม่สามารถบันทึกข้อมูลใน Browser นี้ได้'); }
   saveProfileIndex();
   renderAll();
@@ -1878,6 +1916,8 @@ function navSetup(){
 function goSection(id){
   if(courseSession && id!==courseSession.skill) window.speechSynthesis?.cancel?.();
   if(toeicExam.active && id!=='toeic' && !confirm('TOEIC Simulation กำลังจับเวลาอยู่ เวลาจะเดินต่อแม้ออกจากหน้านี้ ต้องการออกหรือไม่?')) return;
+  document.body.classList.toggle('view-home',id==='home');
+  document.body.dataset.activeSection=id;
   document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));
   document.querySelectorAll('[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section===id));
   window.scrollTo({top:0,behavior:'smooth'});
