@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Bee English 180" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <title>Bee English 180 V9 | Complete Mobile Navigation B1–C2 + TOEIC</title>
+  <title>Bee English 180 V10 | Speaking Retry Fix B1–C2 + TOEIC</title>
   <style>
     :root {
       --bg: #f6f7ff;
@@ -525,6 +525,11 @@
     .speech-prompt { padding:16px; background:#fafaff; border:1px solid var(--line); border-radius:16px; margin:12px 0; line-height:1.65; }
     .speech-sample { padding:16px; background:#eef8ff; border:1px solid #d2eafa; border-radius:16px; margin:12px 0; line-height:1.65; }
     .speech-transcript { min-height:64px; padding:13px; border:1px dashed #cfd2e8; border-radius:14px; margin-top:12px; background:#fff; }
+    .speech-transcript.listening { border-style:solid; border-color:#8f83ff; background:#f7f5ff; box-shadow:0 0 0 3px rgba(111,91,255,.09); }
+    .speech-transcript.listening strong::after { content:' '; display:inline-block; width:7px; height:7px; margin-left:7px; border-radius:50%; background:#6f5bff; animation:speechPulse 1s infinite; vertical-align:middle; }
+    .speech-retry-note { margin-top:10px; padding:10px 12px; border-radius:12px; background:#f7f7fc; color:var(--muted); font-size:11px; line-height:1.55; }
+    .speech-attempt-label { display:inline-flex; align-items:center; gap:5px; margin-left:6px; color:var(--muted); font-size:11px; font-weight:750; }
+    @keyframes speechPulse { 50% { opacity:.25; transform:scale(.75); } }
     .course-textarea { width:100%; min-height:160px; border:1px solid var(--line); border-radius:15px; padding:14px; resize:vertical; margin-top:12px; line-height:1.65; }
     .course-textarea:focus { outline:2px solid rgba(91,75,219,.18); border-color:var(--primary); }
     .order-bank,.order-answer { display:flex; flex-wrap:wrap; gap:8px; min-height:64px; padding:12px; border:1px solid var(--line); border-radius:15px; background:#fafaff; }
@@ -1278,7 +1283,7 @@ const PLAN = [
 ];
 
 const defaultState = {
-  version: 9,
+  version: 10,
   name: "Bee",
   studyLevel: "B1",
   startDate: todayKey(),
@@ -1315,13 +1320,13 @@ function profileStorageKey(id){ return PROFILE_DATA_PREFIX + id; }
 function normalizeProfileName(name){ return String(name||'').replace(/\s+/g,' ').trim(); }
 function cloneDefaultState(name='ผู้เรียน', level='B1'){
   const next=structuredClone(defaultState);
-  next.version=9; next.name=normalizeProfileName(name)||'ผู้เรียน'; next.studyLevel=LEVEL_INFO[level]?level:'B1'; next.startDate=todayKey();
+  next.version=10; next.name=normalizeProfileName(name)||'ผู้เรียน'; next.studyLevel=LEVEL_INFO[level]?level:'B1'; next.startDate=todayKey();
   return next;
 }
 function mergeState(saved={}){
   const base=structuredClone(defaultState);
   return {
-    ...base,...saved,version:9,
+    ...base,...saved,version:10,
     skills:{...base.skills,...(saved.skills||{})},
     courseProgress:{...(saved.courseProgress||{})},
     toeic:{...base.toeic,...(saved.toeic||{}),history:[...((saved.toeic||{}).history||[])]},
@@ -1470,7 +1475,7 @@ function copyLegacyProfiles(){
     for(const meta of profiles){
       let oldState={};
       try { oldState=JSON.parse(localStorage.getItem(LEGACY_PROFILE_DATA_PREFIX+meta.id)||'{}'); } catch(_){}
-      const migrated=mergeState(oldState);migrated.name=meta.name;migrated.version=9;
+      const migrated=mergeState(oldState);migrated.name=meta.name;migrated.version=10;
       try { localStorage.setItem(profileStorageKey(meta.id),JSON.stringify(migrated)); } catch(_){}
     }
     saveProfileIndex();
@@ -1480,7 +1485,7 @@ function copyLegacyProfiles(){
     const raw=localStorage.getItem('beeEnglish180');
     if(raw){
       const legacy=JSON.parse(raw),name=normalizeProfileName(legacy.name)||'Bee',id=makeProfileId(),now=new Date().toISOString();
-      const migrated=mergeState(legacy);migrated.name=name;migrated.version=9;
+      const migrated=mergeState(legacy);migrated.name=name;migrated.version=10;
       profiles=[{id,name,createdAt:now,lastUsedAt:now,pinSalt:'',pinHash:'',pinVersion:0}];
       localStorage.setItem(profileStorageKey(id),JSON.stringify(migrated));saveProfileIndex();
       return true;
@@ -1517,7 +1522,7 @@ function saveState(){
   if(!activeProfileId) return;
   const meta=getActiveProfile();
   if(meta){ state.name=meta.name; meta.lastUsedAt=new Date().toISOString(); }
-  state.version=9;
+  state.version=10;
   try { localStorage.setItem(profileStorageKey(activeProfileId),JSON.stringify(state)); } catch(_){ toast('ไม่สามารถบันทึกข้อมูลใน Browser นี้ได้'); }
   saveProfileIndex();
   renderAll();
@@ -1734,6 +1739,7 @@ function openPinAction(mode){
 function lockAndOpenProfiles(){
   if(toeicExam.active){toast('กรุณาส่งหรือยุติ TOEIC Simulation ก่อน');return;}
   if(activeTest&&!confirm('แบบทดสอบที่กำลังทำจะยุติลง ต้องการล็อกโปรไฟล์หรือไม่?'))return;
+  cancelCourseSpeechRecognition();discardCourseRecording();window.speechSynthesis?.cancel?.();
   setSessionProfileId('');location.reload();
 }
 function addXP(amount, skill=null, minutes=0){
@@ -1914,7 +1920,7 @@ function navSetup(){
   document.querySelectorAll('[data-section]').forEach(btn=>btn.addEventListener('click',()=>goSection(btn.dataset.section)));
 }
 function goSection(id){
-  if(courseSession && id!==courseSession.skill) window.speechSynthesis?.cancel?.();
+  if(courseSession && id!==courseSession.skill){window.speechSynthesis?.cancel?.();cancelCourseSpeechRecognition();discardCourseRecording();}
   if(toeicExam.active && id!=='toeic' && !confirm('TOEIC Simulation กำลังจับเวลาอยู่ เวลาจะเดินต่อแม้ออกจากหน้านี้ ต้องการออกหรือไม่?')) return;
   document.body.classList.toggle('view-home',id==='home');
   document.body.dataset.activeSection=id;
@@ -2112,7 +2118,8 @@ let courseSession=null;
 let courseOrderItemId='',courseOrderBank=[],courseOrderAnswer=[];
 let courseDrafts={};
 let courseSampleVisible=false;
-let courseMediaRecorder=null,courseRecordedChunks=[],courseRecordedUrl='';
+let courseMediaRecorder=null,courseMediaStream=null,courseRecordedChunks=[],courseRecordedUrl='';
+let courseSpeechSession=null,courseSpeechRecognitionToken=0,courseSpeechStopTimer=null,courseSpeechAttempt=null;
 
 function buildCourseUnits(level,skill){
   const source=COURSE_CONTENT_V8[level]?.[skill]||COURSE_CONTENT_V8.B1[skill];
@@ -2189,7 +2196,26 @@ function startCourseUnit(skill,unitIndex,restart=false){
   let first=unit.items.findIndex(item=>!p.answers[item.id]);if(first<0)first=0;
   courseSession={level,skill,unitIndex,itemIndex:first,finished:false};resetCourseInteractive();goSection(skill);renderAllCoursePages();
 }
-function resetCourseInteractive(){courseOrderItemId='';courseOrderBank=[];courseOrderAnswer=[];courseSampleVisible=false;courseRecordedUrl='';if(courseMediaRecorder?.state==='recording')courseMediaRecorder.stop();}
+function revokeCourseRecordingUrl(){
+  if(courseRecordedUrl){try{URL.revokeObjectURL(courseRecordedUrl);}catch(_){}courseRecordedUrl='';}
+}
+function discardCourseRecording(){
+  const recorder=courseMediaRecorder;courseMediaRecorder=null;courseRecordedChunks=[];
+  if(recorder){recorder.ondataavailable=null;recorder.onstop=null;try{if(recorder.state==='recording')recorder.stop();}catch(_){}}
+  if(courseMediaStream){try{courseMediaStream.getTracks().forEach(t=>t.stop());}catch(_){}courseMediaStream=null;}
+  revokeCourseRecordingUrl();
+}
+function cancelCourseSpeechRecognition(){
+  const ctx=courseSpeechSession;courseSpeechSession=null;courseSpeechRecognitionToken++;
+  if(courseSpeechStopTimer){clearTimeout(courseSpeechStopTimer);courseSpeechStopTimer=null;}
+  if(!ctx)return;
+  const r=ctx.recognition;r.onstart=r.onresult=r.onerror=r.onend=null;
+  try{r.abort();}catch(_){}
+}
+function resetCourseInteractive(){
+  cancelCourseSpeechRecognition();discardCourseRecording();
+  courseOrderItemId='';courseOrderBank=[];courseOrderAnswer=[];courseSampleVisible=false;courseSpeechAttempt=null;
+}
 function renderCourseLessonHtml(){
   const d=courseCurrentData();if(!d)return '';const {unit,item,progress}=d;
   if(courseSession.finished)return renderCourseResultHtml(d);
@@ -2228,38 +2254,137 @@ function playCourseListening(slow=false){
 }
 function renderCourseSpeaking(item,answered){
   const isShadow=item.mode==='shadow',sampleShown=isShadow||courseSampleVisible||answered;
-  const transcript=answered?.response||'';
+  const attempt=courseSpeechAttempt?.itemId===item.id?courseSpeechAttempt:null;
+  const listening=courseSpeechSession?.itemId===item.id;
+  const transcript=listening?(courseSpeechSession.liveText||'กำลังฟังเสียงของคุณ…'):(attempt?.transcript||answered?.response||'');
+  const shownScore=attempt?.score??answered?.score;
+  const shownHits=attempt?.hits;
+  const shownWords=attempt?.words;
+  const speechLabel=listening?'⏹ หยุดและตรวจ':attempt&&!attempt.passed&&!answered?'🎙 พูดใหม่':answered?'🎙 ฝึกพูดอีกครั้ง':'🎙 เริ่มพูด';
+  let feedbackHtml='<div class="course-answer-feedback" id="courseFeedback"></div>';
+  if(attempt?.feedback){
+    const cls=attempt.passed?'good':'bad';
+    const savedNote=answered&&attempt.score<70?` คะแนนที่ผ่านและบันทึกไว้ยังคงเป็น ${Math.round(answered.score)}%.`:'';
+    feedbackHtml=`<div class="course-answer-feedback show ${cls}">${escapeHtml(attempt.feedback+savedNote)}<span class="speech-attempt-label">ครั้งที่ ${attempt.attemptNo}</span></div>`;
+  }else if(answered){
+    feedbackHtml=`<div class="course-answer-feedback show good">${escapeHtml(answered.feedback||'บันทึกการฝึกพูดแล้ว')}</div>`;
+  }
   return `<div class="level-chip">🎤 ${escapeHtml(item.theme)} • ${item.mode==='shadow'?'Shadowing':item.mode==='quick'?'Quick Response':item.mode==='role'?'Role-play':'Extended Speaking'}</div><h3 class="prompt">${escapeHtml(item.prompt)}</h3>
     ${sampleShown?`<div class="speech-sample"><div class="small muted">${isShadow?'ประโยคที่ต้องพูดตาม':'ตัวอย่างคำตอบ'}</div><strong>${escapeHtml(item.sample)}</strong></div>`:`<div class="speech-prompt">ลองตอบด้วยตัวเองก่อน แล้วจึงกดดูตัวอย่าง</div>`}
-    <div class="control-row"><button class="btn btn-secondary" onclick="playCourseSpeakingSample()">🔊 ฟังตัวอย่าง</button>${!isShadow&&!sampleShown?'<button class="btn btn-ghost" onclick="showCourseSpeakingSample()">ดูตัวอย่าง</button>':''}<button class="btn btn-primary" id="courseSpeechBtn" onclick="startCourseSpeakingRecognition()" ${answered?'disabled':''}>🎙 เริ่มพูด</button></div>
-    <div class="speech-transcript"><div class="small muted">สิ่งที่ระบบได้ยิน</div><strong id="courseSpeechTranscript">${transcript?escapeHtml(transcript):'—'}</strong></div>
-    <div class="metric-row"><span class="metric">คำเป้าหมาย <b>${item.keywords.length}</b></span><span class="metric">ขั้นต่ำ <b>${item.minWords} คำ</b></span>${answered?`<span class="metric">คะแนน <b>${Math.round(answered.score)}%</b></span>`:''}</div>
-    <div class="control-row" style="margin-top:12px"><button class="btn btn-ghost" id="courseRecordBtn" onclick="toggleCourseRecord()">⏺ อัดเสียง</button><button class="btn btn-ghost" id="coursePlayRecordBtn" onclick="playCourseRecord()" ${courseRecordedUrl?'':'disabled'}>▶ ฟังเสียงตัวเอง</button>${!answered?'<button class="btn btn-secondary" onclick="markCourseSpeakingManual()">✓ บันทึกว่าฝึกแล้ว</button>':''}</div>
-    ${answered?`<div class="course-answer-feedback show ${answered.score>=70?'good':'bad'}">${escapeHtml(answered.feedback||'บันทึกการฝึกพูดแล้ว')}</div>`:'<div class="course-answer-feedback" id="courseFeedback"></div>'}`;
+    <div class="control-row"><button class="btn btn-secondary" onclick="playCourseSpeakingSample()" ${listening?'disabled':''}>🔊 ฟังตัวอย่าง</button>${!isShadow&&!sampleShown?'<button class="btn btn-ghost" onclick="showCourseSpeakingSample()">ดูตัวอย่าง</button>':''}<button class="btn btn-primary" id="courseSpeechBtn" onclick="startCourseSpeakingRecognition()">${speechLabel}</button></div>
+    <div class="speech-transcript ${listening?'listening':''}"><div class="small muted">${listening?'กำลังรับเสียง':'สิ่งที่ระบบได้ยิน'}</div><strong id="courseSpeechTranscript">${transcript?escapeHtml(transcript):'—'}</strong></div>
+    <div class="metric-row"><span class="metric">คำเป้าหมาย <b id="courseSpeechHits">${shownHits??'—'}/${item.keywords.length}</b></span><span class="metric">จำนวนคำ <b id="courseSpeechWords">${shownWords??'—'}/${item.minWords}</b></span><span class="metric">คะแนน <b id="courseSpeechScore">${shownScore==null?'—':Math.round(shownScore)+'%'}</b></span>${answered?`<span class="metric">คะแนนที่บันทึก <b>${Math.round(answered.score)}%</b></span>`:''}</div>
+    <div class="speech-retry-note">คะแนนต่ำกว่า 70% จะยังไม่ล็อกคำตอบ คุณสามารถกด “พูดใหม่” ได้ทันที ระบบจะล้างข้อความครั้งก่อนก่อนเริ่มรับเสียงใหม่</div>
+    <div class="control-row" style="margin-top:12px"><button class="btn btn-ghost" id="courseRecordBtn" onclick="toggleCourseRecord()" ${listening?'disabled':''}>${courseMediaRecorder?.state==='recording'?'⏹ หยุดอัด':'⏺ อัดเสียง'}</button><button class="btn btn-ghost" id="coursePlayRecordBtn" onclick="playCourseRecord()" ${courseRecordedUrl&&!listening?'':'disabled'}>▶ ฟังเสียงตัวเอง</button>${!answered&&!listening?'<button class="btn btn-secondary" onclick="markCourseSpeakingManual()">✓ บันทึกเองเมื่อระบบเสียงใช้ไม่ได้</button>':''}</div>
+    ${feedbackHtml}`;
 }
-function playCourseSpeakingSample(){const d=courseCurrentData();if(!d)return;speakSegments([{text:d.item.sample,gender:stableHash(d.item.id)%2?'male':'female',accent:state.accent||'en-US',rate:.88}]);}
+function playCourseSpeakingSample(){
+  const d=courseCurrentData();if(!d)return;cancelCourseSpeechRecognition();
+  speakSegments([{text:d.item.sample,gender:stableHash(d.item.id)%2?'male':'female',accent:state.accent||'en-US',rate:.88}]);
+}
 function showCourseSpeakingSample(){courseSampleVisible=true;renderAllCoursePages();}
-function startCourseSpeakingRecognition(){
-  const d=courseCurrentData();if(!d||d.progress.answers[d.item.id])return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){toast('Speech Recognition ใช้ได้ดีที่สุดใน Chrome หรือ Edge บน HTTPS');return;}
-  const r=new SR();r.lang=state.accent||'en-US';r.interimResults=false;r.maxAlternatives=1;const btn=document.getElementById('courseSpeechBtn');if(btn){btn.disabled=true;btn.textContent='กำลังฟัง…';}
-  r.onresult=e=>evaluateCourseSpeech(e.results[0][0].transcript);
-  r.onerror=()=>toast('ไม่ได้ยินเสียงชัด กรุณาลองอีกครั้ง');
-  r.onend=()=>{const b=document.getElementById('courseSpeechBtn');if(b){b.disabled=false;b.textContent='🎙 เริ่มพูด';}};r.start();
+function courseSpeechErrorMessage(code){
+  if(code==='not-allowed'||code==='service-not-allowed')return 'ไมโครโฟนถูกปฏิเสธ กรุณาอนุญาตสิทธิ์ไมโครโฟนแล้วลองใหม่';
+  if(code==='audio-capture')return 'ไม่พบไมโครโฟน หรือไมโครโฟนกำลังถูกโปรแกรมอื่นใช้งาน';
+  if(code==='network')return 'ระบบรับเสียงเชื่อมต่อไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่';
+  if(code==='no-speech')return 'ยังไม่ได้ยินเสียง กรุณากดพูดใหม่และเริ่มพูดหลังปุ่มแสดงว่ากำลังฟัง';
+  return 'รับเสียงไม่สำเร็จ กรุณาลองพูดใหม่อีกครั้ง';
 }
-function evaluateCourseSpeech(heard){
-  const d=courseCurrentData();if(!d)return;const item=d.item,norm=normalize(heard),words=norm?norm.split(/\s+/).length:0;let hits=0;item.keywords.forEach(k=>{if(norm.includes(normalize(k)))hits++;});
-  let score;if(item.mode==='shadow'){const sim=similarity(heard,item.sample);score=Math.round(sim*.72+(hits/item.keywords.length*100)*.28);}else{score=Math.round(Math.min(100,words/item.minWords*100)*.42+(hits/item.keywords.length*100)*.58);}
-  const feedback=score>=85?'ยอดเยี่ยม คำสำคัญและความต่อเนื่องชัดเจน':score>=70?'ผ่านแล้ว ลองพูดอีกครั้งให้เป็นธรรมชาติมากขึ้น':'ยังไม่ถึงเกณฑ์ ลองดูตัวอย่าง แบ่งความคิดเป็นช่วงสั้น ๆ แล้วพูดใหม่';
-  recordCourseAnswer(item,{score,correct:score>=70,response:heard,feedback},score>=70?18:6);state.speakingMins=(state.speakingMins||0)+(item.mode==='extended'?5:3);saveState();
+function requestCourseSpeechStop(){
+  const ctx=courseSpeechSession;if(!ctx)return;ctx.stopRequested=true;
+  if(courseSpeechStopTimer){clearTimeout(courseSpeechStopTimer);courseSpeechStopTimer=null;}
+  const btn=document.getElementById('courseSpeechBtn');if(btn){btn.disabled=true;btn.textContent='กำลังประมวลผล…';}
+  try{ctx.recognition.stop();}catch(_){finalizeCourseSpeechSession(ctx);}
+}
+function startCourseSpeakingRecognition(){
+  const d=courseCurrentData();if(!d||d.item.type!=='speaking')return;
+  if(courseSpeechSession){
+    if(courseSpeechSession.itemId===d.item.id){requestCourseSpeechStop();return;}
+    cancelCourseSpeechRecognition();
+  }
+  if(courseMediaRecorder?.state==='recording'){toast('กรุณาหยุดอัดเสียงก่อนเริ่มตรวจการพูด');return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Speech Recognition ใช้ได้ดีที่สุดใน Chrome หรือ Edge บน HTTPS');return;}
+  window.speechSynthesis?.cancel?.();speechRunId++;
+  const item=d.item,token=++courseSpeechRecognitionToken,attemptNo=(courseSpeechAttempt?.itemId===item.id?(courseSpeechAttempt.attemptNo||0):0)+1;
+  let recognition;
+  try{recognition=new SR();}catch(_){toast('ไม่สามารถเปิดระบบรับเสียงได้ กรุณารีเฟรชหน้าแล้วลองใหม่');return;}
+  const ctx={recognition,token,itemId:item.id,attemptNo,startedAt:Date.now(),finalText:'',liveText:'',error:'',stopRequested:false};
+  courseSpeechSession=ctx;courseSpeechAttempt={itemId:item.id,attemptNo,transcript:'',score:null,hits:null,words:null,passed:false,feedback:'',listening:true};
+  recognition.lang=state.accent||'en-US';recognition.interimResults=true;recognition.maxAlternatives=1;recognition.continuous=['role','extended'].includes(item.mode);
+  recognition.onstart=()=>{if(courseSpeechSession!==ctx)return;renderAllCoursePages();};
+  recognition.onresult=e=>{
+    if(courseSpeechSession!==ctx||ctx.token!==courseSpeechRecognitionToken)return;
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const text=String(e.results[i][0]?.transcript||'').trim();if(!text)continue;
+      if(e.results[i].isFinal)ctx.finalText=(ctx.finalText+' '+text).trim();else interim=(interim+' '+text).trim();
+    }
+    ctx.liveText=(ctx.finalText+' '+interim).trim();
+    const el=document.getElementById('courseSpeechTranscript');if(el)el.textContent=ctx.liveText||'กำลังฟังเสียงของคุณ…';
+  };
+  recognition.onerror=e=>{if(courseSpeechSession===ctx)ctx.error=e.error||'unknown';};
+  recognition.onend=()=>finalizeCourseSpeechSession(ctx);
+  renderAllCoursePages();
+  try{
+    recognition.start();
+    const maxMs=item.mode==='extended'?120000:item.mode==='role'?75000:item.mode==='quick'?40000:30000;
+    courseSpeechStopTimer=setTimeout(()=>{if(courseSpeechSession===ctx)requestCourseSpeechStop();},maxMs);
+  }catch(_){
+    cancelCourseSpeechRecognition();courseSpeechAttempt={itemId:item.id,attemptNo,transcript:'',score:null,hits:null,words:null,passed:false,feedback:'ระบบรับเสียงยังไม่พร้อม กรุณารอสักครู่แล้วกดพูดใหม่',listening:false};renderAllCoursePages();
+  }
+}
+function finalizeCourseSpeechSession(ctx){
+  if(courseSpeechSession!==ctx)return;
+  if(courseSpeechStopTimer){clearTimeout(courseSpeechStopTimer);courseSpeechStopTimer=null;}
+  courseSpeechSession=null;
+  const heard=String(ctx.finalText||ctx.liveText||'').replace(/\s+/g,' ').trim();
+  if(!heard){
+    courseSpeechAttempt={itemId:ctx.itemId,attemptNo:ctx.attemptNo,transcript:'',score:null,hits:null,words:null,passed:false,feedback:courseSpeechErrorMessage(ctx.error||'no-speech'),listening:false};
+    renderAllCoursePages();return;
+  }
+  evaluateCourseSpeech(heard,{itemId:ctx.itemId,durationMs:Date.now()-ctx.startedAt,attemptNo:ctx.attemptNo});
+}
+function evaluateCourseSpeech(heard,{itemId='',durationMs=0,attemptNo=1}={}){
+  const d=courseCurrentData();if(!d||d.item.id!==itemId)return;
+  const item=d.item,norm=normalize(heard),words=norm?norm.split(/\s+/).length:0;let hits=0;item.keywords.forEach(k=>{if(norm.includes(normalize(k)))hits++;});
+  let score;if(item.mode==='shadow'){const sim=similarity(heard,item.sample);score=Math.round(sim*.72+(hits/Math.max(1,item.keywords.length)*100)*.28);}else{score=Math.round(Math.min(100,words/Math.max(1,item.minWords)*100)*.42+(hits/Math.max(1,item.keywords.length)*100)*.58);}
+  const passed=score>=70,feedback=score>=85?'ยอดเยี่ยม คำสำคัญและความต่อเนื่องชัดเจน':score>=70?'ผ่านแล้ว คุณสามารถไปข้อต่อไปหรือฝึกพูดซ้ำเพื่อเพิ่มความคล่อง':'ยังไม่ถึง 70% ลองฟังตัวอย่าง แบ่งความคิดเป็นช่วงสั้น ๆ แล้วกดพูดใหม่';
+  courseSpeechAttempt={itemId:item.id,attemptNo,transcript:heard,score,hits,words,passed,feedback,listening:false};
+  state.speakingMins=(state.speakingMins||0)+Math.max(1,Math.ceil(Math.max(1000,durationMs)/60000));
+  const existing=d.progress.answers[item.id];
+  if(passed){
+    const result={score,correct:true,response:heard,feedback};
+    if(!existing){recordCourseAnswer(item,result,18);return;}
+    if(score>(existing.score||0)){d.progress.answers[item.id]=result;d.progress.updatedAt=new Date().toISOString();toast('ปรับคะแนนการพูดที่บันทึกไว้ให้สูงขึ้นแล้ว');}
+    else toast('ฝึกพูดซ้ำเรียบร้อย คะแนนที่ดีที่สุดยังคงเดิม');
+    saveState();return;
+  }
+  saveState();
 }
 function markCourseSpeakingManual(){
-  const d=courseCurrentData();if(!d||d.progress.answers[d.item.id])return;if(!confirm('ยืนยันว่าคุณได้พูดออกเสียงและฝึกข้อนี้แล้วใช่หรือไม่?'))return;
-  recordCourseAnswer(d.item,{score:70,correct:true,response:'บันทึกแบบประเมินตนเอง',feedback:'บันทึกการฝึกแล้ว แนะนำให้อัดเสียงและฟังตนเองอีกครั้ง'},10);state.speakingMins=(state.speakingMins||0)+3;saveState();
+  const d=courseCurrentData();if(!d||d.progress.answers[d.item.id])return;if(!confirm('ใช้เฉพาะกรณี Browser ไม่รองรับระบบรับเสียง: ยืนยันว่าคุณได้พูดออกเสียงและฝึกข้อนี้แล้วใช่หรือไม่?'))return;
+  courseSpeechAttempt=null;state.speakingMins=(state.speakingMins||0)+1;
+  recordCourseAnswer(d.item,{score:70,correct:true,response:'บันทึกแบบประเมินตนเอง',feedback:'บันทึกการฝึกด้วยตนเองแล้ว แนะนำให้อัดเสียงและฟังตนเองอีกครั้ง'},10);
 }
 async function toggleCourseRecord(){
-  const btn=document.getElementById('courseRecordBtn');if(courseMediaRecorder&&courseMediaRecorder.state==='recording'){courseMediaRecorder.stop();if(btn)btn.textContent='⏺ อัดเสียง';return;}
-  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});courseRecordedChunks=[];courseMediaRecorder=new MediaRecorder(stream);courseMediaRecorder.ondataavailable=e=>{if(e.data.size)courseRecordedChunks.push(e.data)};courseMediaRecorder.onstop=()=>{courseRecordedUrl=URL.createObjectURL(new Blob(courseRecordedChunks,{type:'audio/webm'}));stream.getTracks().forEach(t=>t.stop());renderAllCoursePages();toast('อัดเสียงแล้ว กดฟังเสียงตัวเองได้');};courseMediaRecorder.start();if(btn)btn.textContent='⏹ หยุดอัด';}catch(_){toast('กรุณาอนุญาตไมโครโฟนและเปิดผ่าน HTTPS');}
+  if(courseSpeechSession){toast('กรุณาหยุดการตรวจเสียงก่อนเริ่มอัดเสียง');return;}
+  const btn=document.getElementById('courseRecordBtn');
+  if(courseMediaRecorder&&courseMediaRecorder.state==='recording'){try{courseMediaRecorder.stop();}catch(_){}if(btn)btn.textContent='กำลังบันทึก…';return;}
+  try{
+    discardCourseRecording();const d=courseCurrentData();if(!d)return;const itemId=d.item.id;
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});courseMediaStream=stream;courseRecordedChunks=[];
+    const options=MediaRecorder.isTypeSupported?.('audio/webm;codecs=opus')?{mimeType:'audio/webm;codecs=opus'}:undefined;
+    const recorder=new MediaRecorder(stream,options);courseMediaRecorder=recorder;
+    recorder.ondataavailable=e=>{if(e.data.size)courseRecordedChunks.push(e.data)};
+    recorder.onstop=()=>{
+      const chunks=[...courseRecordedChunks];stream.getTracks().forEach(t=>t.stop());if(courseMediaStream===stream)courseMediaStream=null;
+      if(courseMediaRecorder!==recorder)return;courseMediaRecorder=null;
+      const now=courseCurrentData();if(!now||now.item.id!==itemId)return;
+      revokeCourseRecordingUrl();courseRecordedUrl=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||'audio/webm'}));renderAllCoursePages();toast('อัดเสียงแล้ว กดฟังเสียงตัวเองได้');
+    };
+    recorder.start();if(btn)btn.textContent='⏹ หยุดอัด';
+  }catch(_){discardCourseRecording();toast('กรุณาอนุญาตไมโครโฟนและเปิดผ่าน HTTPS');}
 }
 function playCourseRecord(){if(courseRecordedUrl)new Audio(courseRecordedUrl).play();}
 function renderCourseOrder(item,answered){
@@ -2340,7 +2465,7 @@ function advanceCourseLevel(){
   const level=state.studyLevel||'B1',next={B1:'B2',B2:'C1',C1:'C2'}[level];if(!next)return;if(!isCourseLevelComplete(level)){toast('ต้องผ่านครบ 4 ทักษะก่อน');return;}state.studyLevel=next;courseSession=null;saveState();goSection('listening');toast(`เริ่มเส้นทางระดับ ${next} แล้ว`);
 }
 function setStudyLevel(level){
-  if(!LEVEL_INFO[level])return;courseSession=null;window.speechSynthesis?.cancel?.();state.studyLevel=level;listenIndex=speakIndex=readIndex=writeIndex=0;saveState();toast(`เปลี่ยนบทเรียนเป็นระดับ ${level} แล้ว ประวัติระดับเดิมยังอยู่`);
+  if(!LEVEL_INFO[level])return;resetCourseInteractive();courseSession=null;window.speechSynthesis?.cancel?.();state.studyLevel=level;listenIndex=speakIndex=readIndex=writeIndex=0;saveState();toast(`เปลี่ยนบทเรียนเป็นระดับ ${level} แล้ว ประวัติระดับเดิมยังอยู่`);
 }
 function renderSkills(){
   const arr=COURSE_SKILLS.map(k=>[k,COURSE_META[k]]);const root=document.getElementById('skillCards');if(!root)return;

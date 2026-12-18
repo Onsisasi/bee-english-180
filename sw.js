@@ -1,4 +1,4 @@
-const CACHE = 'bee-english-180-v7-pin-recovery-reset';
+const CACHE = 'bee-english-180-v10-speaking-retry-fix';
 const APP_SHELL = [
   './',
   './index.html',

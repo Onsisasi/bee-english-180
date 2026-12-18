@@ -1,12 +1,12 @@
 {
-  "name": "Bee English 180 — Private Profiles with PIN Recovery",
+  "name": "Bee English 180 — B1-C2 Complete Learning App",
   "short_name": "Bee English",
-  "description": "แอปฝึกภาษาอังกฤษ B1-C2 พร้อม TOEIC Simulation โปรไฟล์ส่วนตัว กู้คืน PIN และเริ่มแผนการเรียนใหม่ได้",
+  "description": "แอปฝึกภาษาอังกฤษ B1-C2 แยก Listening, Speaking, Reading และ Writing & Grammar พร้อม Games, TOEIC, Progress, โปรไฟล์ PIN และเมนูมือถือครบทุกส่วน",
   "lang": "th",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#f6f7ff",
   "theme_color": "#5b4bdb",
   "icons": [
